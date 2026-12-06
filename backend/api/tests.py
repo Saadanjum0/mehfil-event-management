@@ -1,0 +1,97 @@
+"""Run with:  python manage.py test"""
+from datetime import date, timedelta
+
+from django.core import mail
+from django.test import TestCase
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from .models import Booking, Category, Event, User
+from .payments import PaymentError, charge
+from .recommender import rank
+
+GOOD_CARD = {'card_number': '4242 4242 4242 4242', 'card_expiry': '12/99', 'card_cvc': '123'}
+
+
+class PaymentTests(TestCase):
+    def test_valid_card_is_charged(self):
+        transaction_id, last4 = charge(100, '4242 4242 4242 4242', '12/30', '123', today=date(2026, 1, 1))
+        self.assertTrue(transaction_id.startswith('txn_'))
+        self.assertEqual(last4, '4242')
+
+    def test_bad_cards_are_rejected(self):
+        for number, expiry, cvc in [('4242 4242 4242 4241', '12/30', '123'),    # fails Luhn
+                                    ('4242 4242 4242 4242', '01/20', '123'),    # expired
+                                    ('4242 4242 4242 4242', '12/30', '12'),     # short CVC
+                                    ('4000 0000 0000 0002', '12/30', '123')]:   # test decline card
+            with self.assertRaises(PaymentError):
+                charge(100, number, expiry, cvc, today=date(2026, 1, 1))
+
+
+class RecommenderTests(TestCase):
+    def test_similar_events_rank_first(self):
+        docs = {1: 'qawwali sufi music concert', 2: 'django react developers meetup', 3: 'football cup'}
+        ranked = rank('live music concert band', docs)
+        self.assertEqual(ranked[0][0], 1)
+        self.assertNotIn(3, [key for key, _ in ranked])
+
+
+class ApiTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        category = Category.objects.create(name='Music')
+        organizer = User.objects.create_user('o@x.com', 'o@x.com', 'pass12345', role='organizer',
+                                             email_verified=True)
+        self.event = Event.objects.create(
+            organizer=organizer, category=category, title='Gig', description='Live music',
+            venue='Hall', city='Lahore', starts_at=timezone.now() + timedelta(days=3),
+            price=500, capacity=3)
+
+    def test_register_verify_login(self):
+        details = {'name': 'Ali', 'email': 'Ali@x.com', 'password': 'strong-pass-77', 'role': 'attendee'}
+        response = self.client.post('/api/auth/register/', details)
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(len(mail.outbox), 1)
+
+        login = {'email': 'ali@x.com', 'password': 'strong-pass-77'}
+        self.assertEqual(self.client.post('/api/auth/login/', login).status_code, 403)   # not verified yet
+
+        token = mail.outbox[0].body.split('token=')[1].split()[0]
+        self.assertEqual(self.client.post('/api/auth/verify-email/', {'token': token}).status_code, 200)
+        self.assertEqual(self.client.post('/api/auth/verify-email/', {'token': 'forged'}).status_code, 400)
+        self.assertIn('token', self.client.post('/api/auth/login/', login).data)
+
+    def test_booking_rules(self):
+        attendee = User.objects.create_user('a@x.com', 'a@x.com', 'pass12345', email_verified=True)
+        self.client.force_authenticate(attendee)
+        book = lambda **extra: self.client.post(
+            '/api/bookings/', {'event': self.event.id, 'quantity': 2, **GOOD_CARD, **extra})
+
+        self.assertEqual(book(card_number='4000 0000 0000 0002').status_code, 402)   # declined card
+        self.assertEqual(Booking.objects.count(), 0)
+
+        response = book()
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(float(response.data['total']), 1000)
+        self.assertEqual(self.event.seats_left, 1)
+        self.assertEqual(book().status_code, 400)            # only 1 seat left, asked for 2
+
+        self.assertEqual(self.client.post(f'/api/bookings/{response.data["id"]}/cancel/').status_code, 200)
+        self.assertEqual(self.event.seats_left, 3)           # seats return to the pool
+
+    def test_cancelling_event_cancels_bookings_and_notifies(self):
+        attendee = User.objects.create_user('a@x.com', 'a@x.com', 'pass12345', email_verified=True)
+        booking = Booking.objects.create(user=attendee, event=self.event, quantity=1, total=500, code='MH-TEST')
+        self.client.force_authenticate(self.event.organizer)
+        self.assertEqual(self.client.delete(f'/api/events/{self.event.id}/').status_code, 400)   # has bookings
+        self.assertEqual(self.client.post(f'/api/events/{self.event.id}/cancel/').status_code, 200)
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, 'cancelled')
+        self.assertIn('refunded', attendee.notifications.first().message)
+
+    def test_only_owner_organizer_can_edit(self):
+        outsider = User.objects.create_user('b@x.com', 'b@x.com', 'pass12345', role='organizer',
+                                            email_verified=True)
+        self.client.force_authenticate(outsider)
+        response = self.client.patch(f'/api/events/{self.event.id}/', {'title': 'Hijacked'})
+        self.assertEqual(response.status_code, 403)
