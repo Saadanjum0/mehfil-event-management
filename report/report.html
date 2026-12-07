@@ -269,20 +269,20 @@
   <figure><img src="../screenshots/live/22-ai-recommendations-after-changing-interests.jpg" alt="" /><figcaption>The recommendations and their match percentages change to follow the new interests.</figcaption></figure>
 </div>
 
-<h2>4. Testing and deployment</h2>
+<h2>4. Testing and trying it</h2>
 
 <h3>Testing</h3>
-<p><b>Automated tests.</b> Eight Django tests (<code>python manage.py test</code>) cover the payment gateway, the recommender, the register, verify and login flow, the booking rules (declined card, capacity, cancellation), event cancellation, the notification stream and owner-only editing.</p>
-<p><b>Walkthrough on the live site.</b> Every feature in this report was exercised in the browser on the deployed site with the two accounts described in Section 1, on a desktop and on a phone-sized screen. Problems found during this testing were fixed and deployed again:</p>
+<p><b>Automated tests.</b> Eleven Django tests (<code>python manage.py test</code>) cover the payment gateway, the recommender, the register, verify and login flow, the booking rules (declined card, capacity, cancellation), event cancellation, the notification stream, owner-only editing, the banner upload rules and the limit on login attempts.</p>
+<p><b>Walkthrough on the live site.</b> Every feature in this report was exercised in the browser on the deployed site with the two accounts described in Section 1, on a desktop and on a phone-sized screen. Problems found during this testing and a final code review were fixed and deployed again:</p>
 <table>
   <tr><th style="width:46%">Problem found</th><th>Fix</th></tr>
   <tr><td>Logging out on a phone waited for the server and then stayed on the home page</td><td>Logout is immediate and always goes to the login screen</td></tr>
   <tr><td>My bookings still showed "Confirmed" after the organizer cancelled the event, until the page was refreshed</td><td>The page reloads its data whenever a notification arrives</td></tr>
   <tr><td>The revenue chart of a new organizer with no sales showed fractional axis labels</td><td>The axis has a sensible minimum range</td></tr>
+  <tr><td>A verification link with a malformed token made the server fail</td><td>It now answers "invalid or expired link"</td></tr>
+  <tr><td>The server accepted GIF and BMP banners although the form allows only JPG, PNG and WebP</td><td>Both the form and the server allow only those three types</td></tr>
+  <tr><td>Wrong passwords could be tried without limit</td><td>Login is limited to 10 attempts a minute per visitor, sign-up emails to 10 an hour</td></tr>
 </table>
-
-<h3>Deployment</h3>
-<p>The frontend is hosted on Vercel and built from <code>frontend/</code>; requests to <code>/api</code> and <code>/media</code> are forwarded to the backend, so the React code is the same as in development. The backend runs on PythonAnywhere with the SQLite database and uploaded files on its disk, and sends verification emails through Gmail.</p>
 
 <h3>Trying it yourself</h3>
 <p>Open <a href="https://mehfil-events-nine.vercel.app">https://mehfil-events-nine.vercel.app</a>. You can register a new account with a real email address, or use a demo account (the password of all three is <code>mehfil123</code>):</p>
@@ -292,10 +292,9 @@
   <tr><td>Attendee (likes Music and Comedy)</td><td><code>attendee@mehfil.test</code></td></tr>
   <tr><td>Attendee (likes Technology and Business)</td><td><code>sana@mehfil.test</code></td></tr>
 </table>
-<p>To see the real-time notification, keep the organizer logged in on the dashboard in one browser and book a ticket for one of their events as an attendee in a private window. Instructions for running the project locally are in the README of the repository.</p>
+<p>Instructions for running the project locally are in the README of the repository.</p>
 
-<h3>Known limits</h3>
-<p>The payment gateway is a simulation, so no card is ever charged; a real gateway would replace one function in <code>payments.py</code>. The notification stream is suitable for a course demonstration, not for heavy traffic. The demo photographs come from Wikimedia Commons under free licences and are credited in the repository.</p>
+<p><b>Known limits.</b> The payment gateway is a simulation, so no card is ever charged. The notification stream suits a course demonstration, not heavy traffic. The demo photographs are from Wikimedia Commons and are credited in the repository.</p>
 
 </body>
 </html>
