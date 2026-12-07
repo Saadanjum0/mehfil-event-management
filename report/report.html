@@ -107,7 +107,7 @@
   <tr><td>Charts and graphs <i>(optional)</i></td><td>Revenue line chart and two bar charts on the organizer dashboard</td><td class="yes">3.3</td></tr>
   <tr><td>Real-time notifications <i>(optional)</i></td><td>Server-Sent Events update the bell, toasts and dashboard without a refresh</td><td class="yes">3.4</td></tr>
   <tr><td>File uploading <i>(optional)</i></td><td>Event banner image upload with type and size checks and a preview</td><td class="yes">3.5</td></tr>
-  <tr><td>AI / ML features <i>(optional)</i></td><td>TF-IDF and cosine-similarity event recommender</td><td class="yes">3.6</td></tr>
+  <tr><td>AI / ML features <i>(optional)</i></td><td>TF-IDF and cosine-similarity event recommender, and a chat assistant that answers from the site's events</td><td class="yes">3.6</td></tr>
 </table>
 
 <h3>How the screenshots were produced</h3>
@@ -116,7 +116,7 @@
 <h2>2. Mandatory features</h2>
 
 <h3><small>Mandatory 1</small>2.1 User authentication (login and register)</h3>
-<p>Accounts are created with a name, email, password and a role. Django REST Framework token authentication is used: after login the token is stored in the browser and sent with each request. Logging out deletes the token on the server and returns the user to the login screen.</p>
+<p>Accounts are created with a name, email, password and a role. Django REST Framework token authentication is used: after login the token is stored in the browser and sent with each request. Logging out deletes the token on the server and returns the user to the login screen. A user who forgets their password can ask for a reset link from the login page: it is emailed, works once, expires after three days, and lets them choose a new password, after which every other device is logged out.</p>
 <div class="row two">
   <figure><img src="../screenshots/live/07-attendee-sign-up.jpg" alt="" /><figcaption>Registration form: name, email, password, role (attendee or organizer) and interests.</figcaption></figure>
   <figure><img src="../screenshots/live/05-login-blocked-until-verified.jpg" alt="" /><figcaption>Login is refused until the email address has been verified, with an option to send the link again.</figcaption></figure>
@@ -268,11 +268,16 @@
   <figure><img src="../screenshots/live/21-attendee-profile-change-interests.jpg" alt="" /><figcaption>The attendee changes their interests in the profile.</figcaption></figure>
   <figure><img src="../screenshots/live/22-ai-recommendations-after-changing-interests.jpg" alt="" /><figcaption>The recommendations and their match percentages change to follow the new interests.</figcaption></figure>
 </div>
+<p>Logged-in users also have an <b>event assistant</b>, a chat box opened from the corner of every page. The backend (<code>backend/api/assistant.py</code>) sends the question to Anthropic's Claude API together with the upcoming events and the user's interests and bookings, so the answer is based on the site's own data; events named in the reply are returned as links to their pages. The model only writes text: it cannot book, cancel or change anything. The API key stays on the server, and each user is limited to 30 questions an hour.</p>
+<div class="row phones2" style="grid-template-columns: repeat(2, 62mm)">
+  <figure><img src="../screenshots/live/42-ai-chat-assistant-question-and-answer.jpg" alt="" /><figcaption>On the live site the attendee asks which event suits them; the assistant picks one because it resembles an event they booked before.</figcaption></figure>
+  <figure><img src="../screenshots/live/43-ai-chat-assistant-event-links.jpg" alt="" /><figcaption>The rest of the answer suggests two more events and links to each event page.</figcaption></figure>
+</div>
 
 <h2>4. Testing and trying it</h2>
 
 <h3>Testing</h3>
-<p><b>Automated tests.</b> Eleven Django tests (<code>python manage.py test</code>) cover the payment gateway, the recommender, the register, verify and login flow, the booking rules (declined card, capacity, cancellation), event cancellation, the notification stream, owner-only editing, the banner upload rules and the limit on login attempts.</p>
+<p><b>Automated tests.</b> Thirteen Django tests (<code>python manage.py test</code>) cover the payment gateway, the recommender, the register, verify and login flow, the forgot and reset password flow, the chat assistant, the booking rules (declined card, capacity, cancellation), event cancellation, the notification stream, owner-only editing, the banner upload rules and the limit on login attempts.</p>
 <p><b>Walkthrough on the live site.</b> Every feature in this report was exercised in the browser on the deployed site with the two accounts described in Section 1, on a desktop and on a phone-sized screen. Problems found during this testing and a final code review were fixed and deployed again:</p>
 <table>
   <tr><th style="width:46%">Problem found</th><th>Fix</th></tr>
@@ -282,6 +287,7 @@
   <tr><td>A verification link with a malformed token made the server fail</td><td>It now answers "invalid or expired link"</td></tr>
   <tr><td>The server accepted GIF and BMP banners although the form allows only JPG, PNG and WebP</td><td>Both the form and the server allow only those three types</td></tr>
   <tr><td>Wrong passwords could be tried without limit</td><td>Login is limited to 10 attempts a minute per visitor, sign-up emails to 10 an hour</td></tr>
+  <tr><td>On the hosted site the login limit was never reached, because the hosts' proxies made every request look like a new visitor</td><td>The limit counts the visitor's own address, the first one in the forwarded-for header</td></tr>
 </table>
 
 <h3>Trying it yourself</h3>
