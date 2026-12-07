@@ -13,10 +13,11 @@ export const formatShortDate = (iso) =>
   new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 
 export function timeAgo(iso) {
-  const minutes = Math.round((Date.now() - new Date(iso)) / 60000)
+  // whole units that have fully passed, so 23 h 40 min reads "23 h ago", never "24 h ago"
+  const minutes = Math.floor((Date.now() - new Date(iso)) / 60000)
   if (minutes < 1) return 'just now'
   if (minutes < 60) return `${minutes} min ago`
-  if (minutes < 60 * 24) return `${Math.round(minutes / 60)} h ago`
+  if (minutes < 60 * 24) return `${Math.floor(minutes / 60)} h ago`
   return formatShortDate(iso)
 }
 
