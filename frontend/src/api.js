@@ -57,6 +57,8 @@ export async function api(path, { method = 'GET', body } = {}) {
     }
   }
   const message =
+    // 429: the server's login / email limit; its own wording is too technical to show
+    (response.status === 429 && 'Too many attempts. Please wait a minute and try again.') ||
     data?.detail ||
     fields.non_field_errors ||
     (Object.keys(fields).length
