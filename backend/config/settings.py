@@ -143,6 +143,11 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 AUTH_USER_MODEL = 'api.User'
 
+# The login and email limits count requests in the cache. Kept in files rather than in
+# memory, so the counts survive a restart and are shared if the host runs several processes.
+CACHES = {'default': {'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+                      'LOCATION': BASE_DIR / 'cache'}}
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework.authentication.TokenAuthentication'],
     'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticatedOrReadOnly'],
