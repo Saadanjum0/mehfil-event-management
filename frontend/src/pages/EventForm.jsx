@@ -8,6 +8,7 @@ import { mediaPath } from '../utils'
 
 const EMPTY = { title: '', category: '', description: '', venue: '', city: '', starts_at: '', price: '0', capacity: '50' }
 const MAX_BANNER_BYTES = 2 * 1024 * 1024
+const BANNER_TYPES = ['image/jpeg', 'image/png', 'image/webp']   // the same three the server accepts
 
 // "2026-06-01T19:00:00+05:00" -> "2026-06-01T19:00", the format <input type="datetime-local"> needs
 function toInputValue(iso) {
@@ -43,6 +44,11 @@ export default function EventForm() {
     setPreview(mediaPath(event.banner))
   }, [existing.data])
 
+  // a preview of a newly chosen file is a browser-made "blob:" address; free it once it is replaced or the page closes
+  useEffect(() => () => {
+    if (preview.startsWith('blob:')) URL.revokeObjectURL(preview)
+  }, [preview])
+
   function handleChange(e) {
     const { name, value } = e.target
     // "old => ..." always starts from the latest state, even when the browser
@@ -55,7 +61,7 @@ export default function EventForm() {
     const file = e.target.files[0]
     if (!file) return
     let problem = ''
-    if (!file.type.startsWith('image/')) problem = 'Choose an image file (JPG, PNG or WebP).'
+    if (!BANNER_TYPES.includes(file.type)) problem = 'Choose an image file (JPG, PNG or WebP).'
     else if (file.size > MAX_BANNER_BYTES) problem = 'The image must be smaller than 2 MB.'
     setErrors((old) => ({ ...old, banner: problem }))
     if (problem) {
@@ -159,7 +165,7 @@ export default function EventForm() {
           <Field label="Capacity (seats)" name="capacity" type="number" min="1" value={form.capacity}
                  onChange={handleChange} error={errors.capacity} />
         </div>
-        <Field label="Banner image" name="banner" type="file" accept="image/*" onChange={handleFile}
+        <Field label="Banner image" name="banner" type="file" accept={BANNER_TYPES.join(',')} onChange={handleFile}
                error={errors.banner} hint="Optional. JPG, PNG or WebP, up to 2 MB." />
         {preview && <img className="banner-preview" src={preview} alt="Banner preview" />}
 
