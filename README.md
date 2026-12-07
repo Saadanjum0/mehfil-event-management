@@ -5,7 +5,12 @@ Course project for **CSCS342 Web Application Development** (Forman Christian Col
 Mehfil is a full-stack web application where **organizers** publish events and follow their ticket sales,
 and **attendees** discover events, pay for tickets and get live updates.
 
-**Group members:** Muhammad Saad Anjum
+**Group members:**
+
+| Roll number | Name |
+|---|---|
+| 271059546 | Muhammad Saad Anjum |
+| 271048221 | Ammar Anjum |
 
 ![Home page](screenshots/01-home.jpg)
 
