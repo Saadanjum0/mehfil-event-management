@@ -150,6 +150,8 @@ class ApiTests(TestCase):
         self.assertFalse(second.storage.exists(second.name))   # and deleting the event removes its file
 
     def test_login_attempts_are_limited(self):
-        guess = lambda: self.client.post('/api/auth/login/', {'email': 'o@x.com', 'password': 'wrong'})
-        self.assertEqual([guess().status_code for _ in range(10)], [400] * 10)
-        self.assertEqual(guess().status_code, 429)     # the 11th guess within a minute is refused
+        # the same visitor arriving through a different proxy each time, as on the hosted site
+        guess = lambda n: self.client.post('/api/auth/login/', {'email': 'o@x.com', 'password': 'wrong'},
+                                           HTTP_X_FORWARDED_FOR=f'203.0.113.7, 10.0.0.{n}')
+        self.assertEqual([guess(n).status_code for n in range(10)], [400] * 10)
+        self.assertEqual(guess(10).status_code, 429)   # the 11th guess within a minute is refused

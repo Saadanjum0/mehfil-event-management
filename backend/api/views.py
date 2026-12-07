@@ -39,12 +39,22 @@ def notify(user, message, link=''):
 
 # ---------------------------------------------------------------- auth
 
-# Limits per visitor (IP address); the rates are in settings.REST_FRAMEWORK.
-class LoginThrottle(AnonRateThrottle):
+# Limits per visitor; the rates are in settings.REST_FRAMEWORK.
+class VisitorThrottle(AnonRateThrottle):
+    def get_ident(self, request):
+        # Behind the hosts' proxies the visitor is the first address in X-Forwarded-For.
+        # The rest of that header names the proxies and changes from request to request,
+        # so counting on the whole header never reaches the limit.
+        forwarded = request.META.get('HTTP_X_FORWARDED_FOR', '')
+        return (forwarded.split(',')[0].strip() or request.META.get('HTTP_X_REAL_IP')
+                or request.META.get('REMOTE_ADDR', ''))
+
+
+class LoginThrottle(VisitorThrottle):
     scope = 'login'     # slows down password guessing
 
 
-class EmailThrottle(AnonRateThrottle):
+class EmailThrottle(VisitorThrottle):
     scope = 'email'     # register and resend each send an email
 
 def send_verification(user):
