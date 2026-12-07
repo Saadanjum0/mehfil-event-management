@@ -314,16 +314,21 @@ def notification_stream(request):
     if not token:
         return JsonResponse({'detail': 'Invalid token.'}, status=401)
     mine = Notification.objects.filter(user_id=token.user_id)
-    last_id = mine.aggregate(latest=Max('id'))['latest'] or 0
+    # ?after=<id> is the newest notification the browser already has, so nothing
+    # is missed between two connections
+    after = request.GET.get('after', '')
+    last_id = int(after) if after.isdigit() else mine.aggregate(latest=Max('id'))['latest'] or 0
 
     def events():
         nonlocal last_id
-        for _ in range(300):    # ~10 minutes, then the browser reconnects
+        rounds = settings.STREAM_ROUNDS    # then the browser reconnects
+        for round_number in range(rounds):
             for item in mine.filter(id__gt=last_id).order_by('id'):
                 last_id = item.id
                 yield f'data: {json.dumps(NotificationSerializer(item).data)}\n\n'
             yield ': keep-alive\n\n'
-            time.sleep(2)
+            if round_number < rounds - 1:
+                time.sleep(2)
 
     response = StreamingHttpResponse(events(), content_type='text/event-stream')
     response['Cache-Control'] = 'no-cache'

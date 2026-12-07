@@ -31,9 +31,10 @@ if (BASE_DIR / '.env').exists():
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-@)ql(m)lhu8ahhy+crpif#^x%9%yo^j1)1f(y47h6pm4(r=zu7')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# On the hosted copy backend/.env sets DEBUG=0 and ALLOWED_HOSTS=<name>.pythonanywhere.com
+DEBUG = os.environ.get('DEBUG', '1') == '1'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [host for host in os.environ.get('ALLOWED_HOSTS', '').split(',') if host]
 
 
 # Application definition
@@ -126,6 +127,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'   # "manage.py collectstatic" puts the admin's CSS here when hosted
 
 
 # Uploaded files (event banners)
@@ -140,6 +142,11 @@ REST_FRAMEWORK = {
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 9,
 }
+
+# How long one notification stream stays open: 300 rounds of 2 seconds = 10 minutes.
+# A host with a single worker sets STREAM_ROUNDS=1: the stream answers once and the
+# browser asks again 3 seconds later.
+STREAM_ROUNDS = int(os.environ.get('STREAM_ROUNDS', 300))
 
 # Where the React app runs (used to build the link inside verification emails)
 FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:5173')

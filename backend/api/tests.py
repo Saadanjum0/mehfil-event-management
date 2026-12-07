@@ -2,11 +2,12 @@
 from datetime import date, timedelta
 
 from django.core import mail
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
+from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
-from .models import Booking, Category, Event, User
+from .models import Booking, Category, Event, Notification, User
 from .payments import PaymentError, charge
 from .recommender import rank
 
@@ -88,6 +89,20 @@ class ApiTests(TestCase):
         booking.refresh_from_db()
         self.assertEqual(booking.status, 'cancelled')
         self.assertIn('refunded', attendee.notifications.first().message)
+
+    @override_settings(STREAM_ROUNDS=1)
+    def test_notification_stream_sends_only_newer_items(self):
+        user = self.event.organizer
+        old = Notification.objects.create(user=user, message='old')
+        Notification.objects.create(user=user, message='new')
+        token = Token.objects.create(user=user)
+        stream = lambda query: b''.join(APIClient().get(
+            f'/api/notifications/stream/{query}', HTTP_AUTHORIZATION=f'Token {token.key}').streaming_content)
+        body = stream(f'?after={old.id}')
+        self.assertIn(b'"new"', body)
+        self.assertNotIn(b'"old"', body)
+        self.assertNotIn(b'data:', stream(''))    # no ?after: only what arrives from now on
+        self.assertEqual(APIClient().get('/api/notifications/stream/').status_code, 401)
 
     def test_only_owner_organizer_can_edit(self):
         outsider = User.objects.create_user('b@x.com', 'b@x.com', 'pass12345', role='organizer',

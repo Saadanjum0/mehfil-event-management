@@ -50,14 +50,18 @@ export function AuthProvider({ children }) {
     if (!userId) return
     const controller = new AbortController()
     let retryTimer
+    let lastId = null   // newest notification this browser already has
 
     async function listen() {
       try {
-        const saved = await api('/notifications/')
-        setNotifications(saved.results)
-        setUnread(saved.unread)
+        if (lastId === null) {
+          const saved = await api('/notifications/')
+          setNotifications(saved.results)
+          setUnread(saved.unread)
+          lastId = Math.max(0, ...saved.results.map((item) => item.id))
+        }
 
-        const response = await fetch('/api/notifications/stream/', {
+        const response = await fetch(`/api/notifications/stream/?after=${lastId}`, {
           headers: { Authorization: `Token ${getToken()}` },
           signal: controller.signal,
         })
@@ -74,6 +78,7 @@ export function AuthProvider({ children }) {
           for (const block of blocks) {
             if (!block.startsWith('data: ')) continue   // ": keep-alive" comments
             const item = JSON.parse(block.slice(6))
+            lastId = item.id
             setNotifications((list) => [item, ...list].slice(0, 20))
             setUnread((count) => count + 1)
             toast(item.message)
