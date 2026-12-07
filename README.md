@@ -12,6 +12,8 @@ and **attendees** discover events, pay for tickets and get live updates.
 | 271059546 | Muhammad Saad Anjum |
 | 271048221 | Ammar Anjum |
 
+**Live site:** https://mehfil-events-nine.vercel.app (demo accounts and test cards are listed below)
+
 ![Home page](screenshots/01-home.jpg)
 
 ## Technology
@@ -122,8 +124,8 @@ cd backend
 python manage.py test
 ```
 
-Seven tests cover the payment gateway, the recommender, register → verify → login, the booking rules
-(declined card, capacity, cancellation), event cancellation and owner-only editing.
+Eight tests cover the payment gateway, the recommender, register → verify → login, the booking rules
+(declined card, capacity, cancellation), event cancellation, the notification stream and owner-only editing.
 
 ## How to try each feature
 
@@ -198,13 +200,28 @@ screenshots/              screenshots of the running application
 | ![Upload](screenshots/10-create-event-file-upload.jpg) Event form with file upload | ![Recommendations](screenshots/11-ai-recommendations.jpg) AI recommendations |
 | ![Mobile](screenshots/12-mobile-home-menu.jpg) Mobile layout | ![Errors](screenshots/13-mobile-error-handling.jpg) Error handling |
 
+## Deployment
+
+| Part | Host | Notes |
+|---|---|---|
+| Frontend | Vercel | Built from `frontend/`. `frontend/vercel.json` forwards `/api` and `/media` to the backend, so the React code is the same as in development. |
+| Backend | PythonAnywhere | Django with the same SQLite database and uploaded files on its disk. Verification emails are sent through Gmail. |
+
+The hosted backend reads its settings from `backend/.env` (see `backend/.env.example`): `DEBUG=0`, its own
+`SECRET_KEY`, `ALLOWED_HOSTS`, `FRONTEND_URL` and the Gmail login. That file is never committed.
+
+The free PythonAnywhere plan runs one worker, so the hosted copy sets `STREAM_ROUNDS=1`: the notification
+stream answers once and the browser asks again every 3 seconds, instead of holding one connection open as it
+does in development.
+
 ## Known limits
 
 - The payment gateway is a simulation made for this project, so no card is ever charged. A real gateway
   (for example Stripe) would replace `charge()` in `backend/api/payments.py`.
 - The notification stream holds one server thread per open browser tab, which is fine for a demo but not for
   heavy traffic; Django Channels with Redis is the production route.
-- `DEBUG` is on and the secret key is a development key. Both must change before any real deployment.
+- Out of the box `DEBUG` is on and the secret key is a development key; the hosted copy overrides both
+  through `backend/.env`.
 
 ## Credits
 
