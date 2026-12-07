@@ -74,7 +74,8 @@ def register(request):
 @permission_classes([AllowAny])
 def verify_email(request):
     try:
-        pk = signing.loads(request.data.get('token', ''), salt=VERIFY_SALT, max_age=VERIFY_MAX_AGE)
+        # str(): a token that is not text (a number, null) is just another bad link, not a crash
+        pk = signing.loads(str(request.data.get('token') or ''), salt=VERIFY_SALT, max_age=VERIFY_MAX_AGE)
         user = User.objects.get(pk=pk)
     except (signing.BadSignature, User.DoesNotExist):
         raise ValidationError({'detail': 'This verification link is invalid or has expired.'})

@@ -60,6 +60,9 @@ class ApiTests(TestCase):
         token = mail.outbox[0].body.split('token=')[1].split()[0]
         self.assertEqual(self.client.post('/api/auth/verify-email/', {'token': token}).status_code, 200)
         self.assertEqual(self.client.post('/api/auth/verify-email/', {'token': 'forged'}).status_code, 400)
+        for broken in (123, None):    # not even text: still a clean "invalid link" answer
+            response = self.client.post('/api/auth/verify-email/', {'token': broken}, format='json')
+            self.assertEqual(response.status_code, 400)
         self.assertIn('token', self.client.post('/api/auth/login/', login).data)
 
     def test_booking_rules(self):
