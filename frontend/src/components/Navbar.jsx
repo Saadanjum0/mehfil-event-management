@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import { timeAgo } from '../utils'
@@ -8,6 +8,17 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)   // mobile menu
   const [bellOpen, setBellOpen] = useState(false)   // notification list
   const navigate = useNavigate()
+
+  // keyboard: Escape closes the notification list and the mobile menu
+  useEffect(() => {
+    function onKey(e) {
+      if (e.key !== 'Escape') return
+      setBellOpen(false)
+      setMenuOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
 
   function toggleBell() {
     if (!bellOpen && unread > 0) markNotificationsRead()
