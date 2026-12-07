@@ -1,6 +1,7 @@
 import { Component, useEffect } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './AuthContext'
+import Assistant from './components/Assistant'
 import Footer from './components/Footer'
 import Navbar from './components/Navbar'
 import { Loading } from './components/Status'
@@ -106,6 +107,7 @@ export default function App() {
         </ErrorBoundary>
       </main>
       <Footer />
+      <Assistant />
     </>
   )
 }

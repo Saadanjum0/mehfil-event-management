@@ -19,5 +19,6 @@ urlpatterns = [
     path('notifications/read/', views.read_notifications),
     path('notifications/stream/', views.notification_stream),
     path('dashboard/', views.dashboard),
+    path('assistant/', views.ask_assistant),
     path('', include(router.urls)),
 ]

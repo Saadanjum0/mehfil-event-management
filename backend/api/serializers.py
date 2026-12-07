@@ -98,3 +98,20 @@ class NotificationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Notification
         fields = ['id', 'message', 'link', 'is_read', 'created_at']
+
+
+class ChatMessageSerializer(serializers.Serializer):
+    role = serializers.ChoiceField(choices=['user', 'assistant'])
+    content = serializers.CharField(max_length=4000)
+
+
+class ChatSerializer(serializers.Serializer):
+    messages = ChatMessageSerializer(many=True, allow_empty=False, max_length=12)
+
+    def validate_messages(self, messages):
+        question = messages[-1]
+        if messages[0]['role'] != 'user' or question['role'] != 'user':
+            raise serializers.ValidationError('The conversation must start and end with your message.')
+        if len(question['content']) > 500:
+            raise serializers.ValidationError('Please keep your question under 500 characters.')
+        return messages

@@ -1,6 +1,6 @@
 /* Mehfil - one stylesheet for the whole app.
    Sections: tokens, base, layout, navbar, buttons, forms, cards and events,
-   detail page, tickets, dashboard and charts, tables, feedback, footer, responsive. */
+   detail page, tickets, dashboard and charts, tables, feedback, assistant, footer, responsive. */
 
 /* ---------- tokens ---------- */
 :root {
@@ -1196,7 +1196,7 @@ tbody tr:last-child td {
 .toasts {
   position: fixed;
   right: 20px;
-  bottom: 20px;
+  bottom: 80px;   /* above the assistant button */
   z-index: 50;
   display: grid;
   gap: 8px;
@@ -1226,6 +1226,138 @@ tbody tr:last-child td {
     opacity: 0;
     transform: translateY(8px);
   }
+}
+
+/* ---------- assistant (chat box) ---------- */
+.assistant {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 40;
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+}
+
+.assistant-toggle {
+  box-shadow: var(--shadow);
+}
+
+.assistant-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 40px));
+  height: min(520px, calc(100vh - 110px));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  animation: rise 0.2s ease-out;
+}
+
+.assistant-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 8px 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--brand-soft);
+}
+
+.assistant-panel header strong,
+.assistant-panel header span {
+  display: block;
+}
+
+.assistant-close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.assistant-close:hover {
+  background: rgb(27 29 26 / 8%);
+}
+
+.assistant-log {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.assistant-msg {
+  max-width: 88%;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px 12px 12px 4px;
+  background: var(--bg);
+  font-size: 0.925rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.assistant-msg.mine {
+  align-self: flex-end;
+  border-radius: 12px 12px 4px;
+  background: var(--brand);
+  color: #fff;
+}
+
+.assistant-links {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.assistant-links a {
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.assistant-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+.assistant .chip {
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.assistant .chip:hover {
+  border-color: var(--brand);
+}
+
+.assistant-panel form {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.assistant-panel form .btn {
+  flex: none;
+  min-height: 44px;
 }
 
 /* ---------- footer ---------- */

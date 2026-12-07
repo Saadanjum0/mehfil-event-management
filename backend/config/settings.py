@@ -153,8 +153,10 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticatedOrReadOnly'],
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 9,
-    # per IP address: password guessing and email flooding (see LoginThrottle, EmailThrottle)
-    'DEFAULT_THROTTLE_RATES': {'login': '10/min', 'email': '10/hour'},
+    # per IP address: password guessing and email flooding (see LoginThrottle, EmailThrottle);
+    # the assistant: per user, and for the whole site so the API bill has a ceiling
+    'DEFAULT_THROTTLE_RATES': {'login': '10/min', 'email': '10/hour',
+                               'assistant': '30/hour', 'assistant_total': '300/day'},
 }
 
 # How long one notification stream stays open: 300 rounds of 2 seconds = 10 minutes.

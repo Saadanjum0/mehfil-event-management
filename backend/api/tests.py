@@ -2,6 +2,8 @@
 import io
 import tempfile
 from datetime import date, timedelta
+from types import SimpleNamespace
+from unittest import mock
 
 from django.core import mail
 from django.core.cache import cache
@@ -155,3 +157,33 @@ class ApiTests(TestCase):
                                            HTTP_X_FORWARDED_FOR=f'203.0.113.7, 10.0.0.{n}')
         self.assertEqual([guess(n).status_code for n in range(10)], [400] * 10)
         self.assertEqual(guess(10).status_code, 429)   # the 11th guess within a minute is refused
+
+    def test_assistant_answers_from_site_data(self):
+        ask = lambda *messages: self.client.post('/api/assistant/', {'messages': [
+            {'role': role, 'content': content} for role, content in messages]}, format='json')
+        self.assertEqual(ask(('user', 'What is on?')).status_code, 401)             # members only
+        attendee = User.objects.create_user('a@x.com', 'a@x.com', 'pass12345', first_name='Ali')
+        attendee.interests.add(self.event.category)
+        self.client.force_authenticate(attendee)
+        with mock.patch.dict('os.environ', {'ANTHROPIC_API_KEY': ''}):
+            self.assertEqual(ask(('user', 'What is on?')).status_code, 503)         # no key: a clear answer
+
+        answer = SimpleNamespace(stop_reason='end_turn',
+                                 content=[SimpleNamespace(type='text', text='Go to Gig, it is live music.')])
+        with mock.patch.dict('os.environ', {'ANTHROPIC_API_KEY': 'test'}), \
+                mock.patch('api.assistant.anthropic.Anthropic') as client:
+            create = client.return_value.beta.messages.create
+            create.return_value = answer
+            self.assertEqual(ask(('assistant', 'Hello'), ('user', 'Hi')).status_code, 400)   # must start with the user
+            self.assertEqual(ask(('user', 'x' * 501)).status_code, 400)                      # question too long
+            create.assert_not_called()
+            response = ask(('user', 'What suits me?'))
+        self.assertEqual(response.data, {'reply': 'Go to Gig, it is live music.',
+                                         'events': [{'id': self.event.id, 'title': 'Gig'}]})
+        sent = create.call_args.kwargs
+        site, person = (block['text'] for block in sent['system'])
+        self.assertIn('"Gig" | Music |', site)                  # the model sees the events ...
+        self.assertIn('Rs 500 | 3 seats left', site)
+        self.assertIn('Ali', person)                            # ... and who is asking
+        self.assertIn('Interests: Music.', person)
+        self.assertEqual(sent['messages'][-1]['content'], 'What suits me?')

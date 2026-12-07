@@ -56,6 +56,7 @@ drawn with SVG, and shared state uses React Context.
 | Real-time notifications | Server-Sent Events. The server pushes each new notification over one open connection; the bell, the toast and the dashboard numbers update without a refresh. | `notification_stream` in `views.py`, `AuthContext.jsx` |
 | File uploading | Organizers upload a banner image for an event (type and 2 MB size checks on both sides), with a live preview. | `Event.banner`, `pages/EventForm.jsx` |
 | AI / ML features | Content-based recommender: TF-IDF vectors and cosine similarity between the user's taste profile (interests + booked events) and every upcoming event. | `backend/api/recommender.py`, `pages/Home.jsx` |
+| Chat assistant (extra) | A chat box for logged-in users: "which event suits me?". Each question is sent to a language-model API together with the upcoming events and the user's interests and bookings, so the answer is about this site and this person. Limited to 30 questions an hour per user. | `backend/api/assistant.py`, `components/Assistant.jsx` |
 
 ## Running the project
 
@@ -120,6 +121,11 @@ By default no mail server is needed: the verification email is printed in the Dj
 To send real emails through Gmail, copy `backend/.env.example` to `backend/.env`, fill in a Gmail address
 and a Google **app password**, and restart Django.
 
+### Chat assistant
+
+The assistant needs an API key: add `ANTHROPIC_API_KEY=...` to `backend/.env` and restart Django. Without a
+key everything else works and the chat box answers "not set up yet".
+
 ### Tests
 
 ```bash
@@ -127,9 +133,10 @@ cd backend
 python manage.py test
 ```
 
-Eleven tests cover the payment gateway, the recommender, register → verify → login, the booking rules
+Twelve tests cover the payment gateway, the recommender, register → verify → login, the booking rules
 (declined card, capacity, cancellation), event cancellation, the notification stream, owner-only editing,
-the banner upload rules (type, and no files left behind) and the limit on login attempts.
+the banner upload rules (type, and no files left behind), the limit on login attempts and the chat
+assistant (with the model's answer replaced by a stand-in).
 
 ## How to try each feature
 
@@ -157,6 +164,7 @@ backend/
     views.py              all API endpoints
     payments.py           sandbox payment gateway
     recommender.py        TF-IDF recommender
+    assistant.py          chat assistant (builds the prompt, calls the model API)
     tests.py              automated tests
     management/commands/seed.py   demo data
   seed_images/            photos for the demo events (see CREDITS.md)
@@ -167,7 +175,7 @@ frontend/
     AuthContext.jsx       login state, notifications, toasts
     utils.js              formatting and validation helpers
     index.css             all styles
-    components/           Navbar, Footer, EventCard, Field, Charts, Status
+    components/           Navbar, Footer, EventCard, Field, Charts, Status, Assistant
     pages/                one file per page
 screenshots/              screenshots of the running application
 report/                   source page of the project report (PDF in the root folder)
@@ -193,6 +201,7 @@ report/                   source page of the project report (PDF in the root fol
 | GET | `/api/notifications/`, `/api/notifications/stream/` | Saved notifications and the live stream |
 | POST | `/api/notifications/read/` | Mark notifications as read |
 | GET | `/api/dashboard/` | Numbers behind the organizer charts |
+| POST | `/api/assistant/` | Ask the chat assistant (sends the conversation, returns the reply) |
 
 ## Screenshots
 

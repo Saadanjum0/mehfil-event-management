@@ -20,14 +20,15 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.permissions import SAFE_METHODS, AllowAny, BasePermission, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.throttling import AnonRateThrottle
+from rest_framework.throttling import AnonRateThrottle, SimpleRateThrottle, UserRateThrottle
 
+from . import assistant
 from .models import Booking, Category, Event, Notification, User
 from .payments import PaymentError, charge
 from .recommender import event_text, rank
 from .serializers import (BookingCreateSerializer, BookingSerializer, CategorySerializer,
-                          EventSerializer, NotificationSerializer, RegisterSerializer,
-                          UserSerializer)
+                          ChatSerializer, EventSerializer, NotificationSerializer,
+                          RegisterSerializer, UserSerializer)
 
 VERIFY_SALT = 'verify-email'
 VERIFY_MAX_AGE = 60 * 60 * 48   # verification links work for 48 hours
@@ -397,3 +398,30 @@ def dashboard(request):
         'recent': BookingSerializer(sales.select_related('user', 'event__category', 'event__organizer')[:5],
                                     many=True, context={'request': request}).data,
     })
+
+
+# ---------------------------------------------------------------- assistant
+
+class AssistantThrottle(UserRateThrottle):
+    scope = 'assistant'          # questions per user
+
+
+class AssistantDailyCap(SimpleRateThrottle):
+    scope = 'assistant_total'    # questions from everybody together: every answer costs money
+
+    def get_cache_key(self, request, view):
+        return 'throttle_assistant_total'
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+@throttle_classes([AssistantThrottle, AssistantDailyCap])
+def ask_assistant(request):
+    """Chat with the assistant. The browser keeps the conversation and sends it with each question."""
+    serializer = ChatSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    try:
+        reply, events = assistant.answer(request.user, serializer.validated_data['messages'])
+    except assistant.AssistantError as error:
+        return Response({'detail': str(error)}, status=503)
+    return Response({'reply': reply, 'events': [{'id': e.id, 'title': e.title} for e in events]})
