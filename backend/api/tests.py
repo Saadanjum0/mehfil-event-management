@@ -4,6 +4,7 @@ import tempfile
 from datetime import date, timedelta
 
 from django.core import mail
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.utils import timezone
@@ -50,6 +51,7 @@ class RecommenderTests(TestCase):
 
 class ApiTests(TestCase):
     def setUp(self):
+        cache.clear()    # the login and email limits count requests in the cache
         self.client = APIClient()
         category = Category.objects.create(name='Music')
         organizer = User.objects.create_user('o@x.com', 'o@x.com', 'pass12345', role='organizer',
@@ -133,3 +135,8 @@ class ApiTests(TestCase):
         self.assertIn('banner', upload('GIF').data)      # a real image, but not an allowed type
         self.assertEqual(upload('GIF').status_code, 400)
         self.assertEqual(upload('PNG').status_code, 200)
+
+    def test_login_attempts_are_limited(self):
+        guess = lambda: self.client.post('/api/auth/login/', {'email': 'o@x.com', 'password': 'wrong'})
+        self.assertEqual([guess().status_code for _ in range(10)], [400] * 10)
+        self.assertEqual(guess().status_code, 429)     # the 11th guess within a minute is refused

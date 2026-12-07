@@ -15,11 +15,12 @@ from django.http import JsonResponse, StreamingHttpResponse
 from django.utils import timezone
 from rest_framework import mixins, viewsets
 from rest_framework.authtoken.models import Token
-from rest_framework.decorators import action, api_view, permission_classes
+from rest_framework.decorators import action, api_view, permission_classes, throttle_classes
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.permissions import SAFE_METHODS, AllowAny, BasePermission, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle
 
 from .models import Booking, Category, Event, Notification, User
 from .payments import PaymentError, charge
@@ -37,6 +38,14 @@ def notify(user, message, link=''):
 
 
 # ---------------------------------------------------------------- auth
+
+# Limits per visitor (IP address); the rates are in settings.REST_FRAMEWORK.
+class LoginThrottle(AnonRateThrottle):
+    scope = 'login'     # slows down password guessing
+
+
+class EmailThrottle(AnonRateThrottle):
+    scope = 'email'     # register and resend each send an email
 
 def send_verification(user):
     """Email a signed link. Returns the response body for the API call."""
@@ -64,6 +73,7 @@ def auth_response(user):
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@throttle_classes([EmailThrottle])
 def register(request):
     serializer = RegisterSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
@@ -88,6 +98,7 @@ def verify_email(request):
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@throttle_classes([EmailThrottle])
 def resend_verification(request):
     user = User.objects.filter(email__iexact=request.data.get('email', ''), email_verified=False).first()
     if user:
@@ -97,6 +108,7 @@ def resend_verification(request):
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@throttle_classes([LoginThrottle])
 def login(request):
     email = str(request.data.get('email', '')).lower()
     user = authenticate(request, username=email, password=request.data.get('password', ''))
