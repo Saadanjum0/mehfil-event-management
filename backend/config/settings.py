@@ -36,6 +36,13 @@ DEBUG = os.environ.get('DEBUG', '1') == '1'
 
 ALLOWED_HOSTS = [host for host in os.environ.get('ALLOWED_HOSTS', '').split(',') if host]
 
+# Hosted copy (DEBUG=0) is served over HTTPS only: keep cookies off plain HTTP and
+# tell browsers to stay on HTTPS for the next 30 days.
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30
+
 
 # Application definition
 
