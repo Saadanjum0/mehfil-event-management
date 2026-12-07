@@ -38,7 +38,7 @@ export default function Events() {
         {/* key: the box is re-created with the new text whenever the URL's search changes */}
         <input type="search" name="search" key={search} defaultValue={search}
                placeholder="Search events, venues or cities" aria-label="Search events" />
-        <select value={category} onChange={(e) => update({ category: e.target.value })} aria-label="Category">
+        <select name="category" value={category} onChange={(e) => update({ category: e.target.value })} aria-label="Category">
           <option value="">All categories</option>
           {categories.data?.map((item) => (
             <option key={item.id} value={item.id}>
@@ -46,7 +46,7 @@ export default function Events() {
             </option>
           ))}
         </select>
-        <select value={ordering} onChange={(e) => update({ ordering: e.target.value })} aria-label="Sort by">
+        <select name="ordering" value={ordering} onChange={(e) => update({ ordering: e.target.value })} aria-label="Sort by">
           <option value="starts_at">Soonest first</option>
           <option value="price">Price: low to high</option>
           <option value="-price">Price: high to low</option>

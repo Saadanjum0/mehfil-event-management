@@ -108,8 +108,9 @@ export function AuthProvider({ children }) {
     return session.user
   }
 
-  async function logout() {
-    await api('/auth/logout/', { method: 'POST' }).catch(() => {})
+  function logout() {
+    // the screen changes straight away; the server is told in the background
+    api('/auth/logout/', { method: 'POST' }).catch(() => {})
     clearSession()
   }
 

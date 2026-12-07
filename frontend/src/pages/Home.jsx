@@ -28,7 +28,7 @@ export default function Home() {
             Discover what is happening in Lahore, Islamabad and Karachi, and book your seat in under a minute.
           </p>
           <form className="hero-search" onSubmit={handleSearch} role="search">
-            <input type="search" value={search} onChange={(e) => setSearch(e.target.value)}
+            <input type="search" name="search" value={search} onChange={(e) => setSearch(e.target.value)}
                    placeholder="Search events, venues or cities" aria-label="Search events" />
             <button className="btn">Search</button>
           </form>

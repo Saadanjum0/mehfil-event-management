@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, useApi } from '../api'
 import { useAuth } from '../AuthContext'
@@ -6,9 +6,17 @@ import { Empty, ErrorMessage, Loading } from '../components/Status'
 import { formatDate, formatMoney, formatTime } from '../utils'
 
 export default function MyBookings() {
-  const { toast } = useAuth()
+  const { toast, notifications } = useAuth()
   const { data: bookings, error, loading, reload } = useApi('/bookings/')
   const [busyId, setBusyId] = useState(null)
+
+  // Real time: a new notification can mean the organizer changed or cancelled an event,
+  // so refresh the list.
+  const latestNotification = notifications[0]?.id
+  useEffect(() => {
+    if (latestNotification) reload()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [latestNotification])
 
   async function cancel(booking) {
     if (!window.confirm(`Cancel your booking for "${booking.event.title}"?`)) return

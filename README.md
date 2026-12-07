@@ -214,6 +214,14 @@ The free PythonAnywhere plan runs one worker, so the hosted copy sets `STREAM_RO
 stream answers once and the browser asks again every 3 seconds, instead of holding one connection open as it
 does in development.
 
+### Walkthrough on the live site
+
+[`screenshots/live/`](screenshots/live/) holds a full walkthrough recorded on the deployed site with two new
+accounts: an attendee signs up, verifies by email, gets recommendations, pays (declined, then approved) and
+manages bookings, while an organizer signs up, publishes an event with a banner, edits, cancels and deletes
+events and follows the dashboard. It also covers the 404 page, the mobile layout and the offline error screen.
+`realtime-notification.mp4` in the same folder shows the organizer's dashboard updating as a ticket is bought.
+
 ## Known limits
 
 - The payment gateway is a simulation made for this project, so no card is ever charged. A real gateway

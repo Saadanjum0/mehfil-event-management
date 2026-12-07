@@ -15,10 +15,10 @@ export default function Navbar() {
     setMenuOpen(false)
   }
 
-  async function handleLogout() {
-    await logout()
+  function handleLogout() {
+    logout()
     toast('You have been logged out.')
-    navigate('/')
+    navigate('/login')
   }
 
   return (

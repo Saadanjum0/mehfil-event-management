@@ -57,7 +57,7 @@ export default function Profile() {
             <div className="chips">
               {categories.data.map((category) => (
                 <label key={category.id} className="chip chip-check">
-                  <input type="checkbox" checked={interests.includes(category.id)} onChange={() => toggle(category.id)} />
+                  <input type="checkbox" name="interests" checked={interests.includes(category.id)} onChange={() => toggle(category.id)} />
                   {category.name}
                 </label>
               ))}

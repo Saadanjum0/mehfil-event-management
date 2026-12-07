@@ -35,8 +35,10 @@ export function RevenueChart({ data }) {
   const innerWidth = Math.max(width - pad.left - pad.right, 1)
   const innerHeight = height - pad.top - pad.bottom
 
-  const step = niceStep(Math.max(...data.map((d) => d.revenue), 1) / 4)
-  const ticks = Array.from({ length: Math.ceil(Math.max(...data.map((d) => d.revenue), 1) / step) + 1 }, (_, i) => i * step)
+  // at least Rs 1,000 tall, so a chart with no sales yet still gets whole-rupee grid lines
+  const peak = Math.max(...data.map((d) => d.revenue), 1000)
+  const step = niceStep(peak / 4)
+  const ticks = Array.from({ length: Math.ceil(peak / step) + 1 }, (_, i) => i * step)
   const top = ticks[ticks.length - 1]
 
   const x = (i) => pad.left + (i * innerWidth) / (data.length - 1)

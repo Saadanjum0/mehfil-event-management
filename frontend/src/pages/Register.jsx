@@ -103,7 +103,7 @@ export default function Register() {
             <div className="chips">
               {categories.data.map((category) => (
                 <label key={category.id} className="chip chip-check">
-                  <input type="checkbox" checked={form.interests.includes(category.id)}
+                  <input type="checkbox" name="interests" checked={form.interests.includes(category.id)}
                          onChange={() => toggleInterest(category.id)} />
                   {category.name}
                 </label>
