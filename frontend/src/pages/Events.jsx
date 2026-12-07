@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useApi } from '../api'
 import EventCard from '../components/EventCard'
@@ -29,6 +30,14 @@ export default function Events() {
     setParams(next)
   }
 
+  // A page number past the end (an old bookmark, or events that have since finished)
+  // goes back to the first page instead of showing an error.
+  const pastTheEnd = events.error?.status === 404 && page > 1
+  useEffect(() => {
+    if (pastTheEnd) update({ page: 1 })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pastTheEnd])
+
   return (
     <section className="page">
       <h1>Browse events</h1>
@@ -55,7 +64,7 @@ export default function Events() {
       </form>
 
       {events.loading && !events.data && <Loading />}
-      {events.error && <ErrorMessage error={events.error} onRetry={events.reload} />}
+      {events.error && !pastTheEnd && <ErrorMessage error={events.error} onRetry={events.reload} />}
 
       {events.data && (
         <div className={events.loading ? 'refreshing' : ''}>
