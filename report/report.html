@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Mehfil - Project Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  /* Source of Mehfil-Project-Report.pdf. Rebuild: see README, "Project report". */
+  @page { size: A4; margin: 17mm 15mm 18mm; @bottom-center { content: counter(page); font: 500 8.5pt Figtree, sans-serif; color: #7a7f78; } }
+  @page cover { margin: 0; @bottom-center { content: none; } }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 400 10.2pt/1.5 Figtree, 'Helvetica Neue', Arial, sans-serif; color: #24302b; counter-reset: fig; }
+  h1, h2, h3 { color: #1c3a30; line-height: 1.2; margin: 0; }
+  h2 { font-size: 19pt; font-weight: 800; padding-bottom: 2.5mm; border-bottom: 2px solid #23463a; margin-bottom: 5mm; break-before: page; }
+  h3 { font-size: 12.5pt; font-weight: 700; margin: 7mm 0 2mm; break-after: avoid; break-inside: avoid; }
+  h3 + p { break-before: avoid; }
+  p { orphans: 3; widows: 3; }
+  h3 small { font: 600 8pt Figtree, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #6c7a5f; display: block; margin-bottom: 1mm; }
+  p { margin: 0 0 2.5mm; }
+  code { font: 500 8.8pt ui-monospace, Menlo, monospace; background: #f1eee6; padding: 0 3px; border-radius: 3px; }
+  a { color: #23463a; }
+
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.3pt; break-inside: avoid; }
+  th { text-align: left; font-weight: 700; background: #23463a; color: #fff; padding: 2mm 2.5mm; }
+  td { padding: 1.8mm 2.5mm; border-bottom: 1px solid #ddd8cc; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8f6f0; }
+  td.yes { color: #23463a; font-weight: 700; white-space: nowrap; }
+
+  figure { margin: 0; break-inside: avoid; }
+  figure img { display: block; width: 100%; border: 1px solid #d5d0c3; border-radius: 5px; }
+  figcaption { font-size: 8.6pt; line-height: 1.4; color: #55605a; margin-top: 1.6mm; }
+  figcaption::before { counter-increment: fig; content: "Figure " counter(fig) ". "; font-weight: 700; color: #23463a; }
+  .row { display: grid; gap: 5mm; margin: 3mm 0 5mm; break-inside: avoid; }
+  .two { grid-template-columns: 1fr 1fr; }
+  .three { grid-template-columns: repeat(3, 44mm); justify-content: center; }
+  .phones2 { grid-template-columns: repeat(2, 45mm); justify-content: center; }
+  .mixed { grid-template-columns: 42mm 1fr; padding: 0 8mm; }
+  .one { grid-template-columns: 1fr; }
+  .narrow { padding: 0 22mm; }
+  .phone img { aspect-ratio: 780 / 1688; object-fit: cover; object-position: top; }
+  .view img { aspect-ratio: 1280 / 860; object-fit: cover; object-position: top; }
+  .tall img { aspect-ratio: 1280 / 1480; object-fit: cover; object-position: top; }
+
+  .cover { page: cover; height: 297mm; display: flex; flex-direction: column; background: #f6f3ec; }
+  .cover header { background: #23463a; color: #fff; padding: 26mm 20mm 16mm; }
+  .cover .kicker { font: 600 10pt Figtree, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #cfdccf; }
+  .cover h1 { color: #fff; font-size: 44pt; font-weight: 800; margin: 5mm 0 2mm; }
+  .cover .sub { font-size: 15pt; font-weight: 500; color: #e7ede6; }
+  .cover .shot { margin: -1mm 20mm 0; transform: translateY(-8mm); }
+  .cover .shot img { width: 100%; aspect-ratio: 1280 / 760; object-fit: cover; object-position: top; border-radius: 6px; border: 1px solid #c9c3b4; display: block; }
+  .cover .meta { padding: 0 20mm; display: grid; grid-template-columns: 1fr 1fr; gap: 6mm 10mm; }
+  .cover .meta div span { display: block; font: 600 8pt Figtree, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6c7a5f; margin-bottom: 1mm; }
+  .cover .meta div { font-size: 11pt; font-weight: 500; }
+  .cover .meta b { font-weight: 700; }
+  .cover footer { margin-top: auto; padding: 0 20mm 14mm; font-size: 9.5pt; color: #5d665f; }
+  .first { break-before: auto; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <header>
+    <div class="kicker">CSCS342 Web Application Development &middot; Course project report</div>
+    <h1>Mehfil</h1>
+    <div class="sub">Event Management System: project report with screenshots of the output</div>
+  </header>
+  <div class="shot"><img src="../screenshots/live/01-home-guest.jpg" alt="Mehfil home page" /></div>
+  <div class="meta">
+    <div><span>Group members</span><b>Muhammad Saad Anjum</b> &middot; 271059546<br /><b>Ammar Anjum</b> &middot; 271048221</div>
+    <div><span>Course</span>CSCS342 Web Application Development<br />Forman Christian College &middot; Instructor: Akheem Yousaf</div>
+    <div><span>Live site</span><a href="https://mehfil-events-nine.vercel.app">mehfil-events-nine.vercel.app</a></div>
+    <div><span>Source code</span><a href="https://github.com/Saadanjum0/mehfil-event-management">github.com/Saadanjum0/mehfil-event-management</a></div>
+  </div>
+  <footer>7 December 2026 &middot; Every screenshot in this report was taken on the deployed site.</footer>
+</section>
+
+<h2 class="first">1. Overview</h2>
+<p><b>Mehfil</b> is a full-stack event management web application. <b>Organizers</b> publish events, upload a banner, and follow ticket sales on a dashboard. <b>Attendees</b> discover events, pay for tickets, manage their bookings and receive live updates. The project implements all eight mandatory requirements and all six optional features of the course project, using only the technologies named in the project brief.</p>
+
+<h3>Technology</h3>
+<table>
+  <tr><th style="width:32%">Layer</th><th>Technology used</th></tr>
+  <tr><td>Frontend</td><td>React JS (Vite), CSS3 (one hand-written stylesheet), Fetch API, React Router</td></tr>
+  <tr><td>Backend</td><td>Django, Django REST Framework</td></tr>
+  <tr><td>Database</td><td>SQLite through the Django ORM</td></tr>
+  <tr><td>Version control</td><td>Git and GitHub</td></tr>
+  <tr><td>Hosting</td><td>Frontend on Vercel, backend on PythonAnywhere</td></tr>
+</table>
+<p>No UI kit, chart library or state library is used: the charts are drawn with SVG and CSS, and shared state uses React Context.</p>
+
+<h3>Requirement checklist</h3>
+<table>
+  <tr><th style="width:30%">Requirement</th><th>How it is met</th><th style="width:13%">Section</th></tr>
+  <tr><td>User authentication</td><td>Register, login and logout with token authentication; attendee and organizer roles</td><td class="yes">2.1</td></tr>
+  <tr><td>Responsive design</td><td>CSS Grid and Flexbox with media queries; mobile menu below 760 px</td><td class="yes">2.2</td></tr>
+  <tr><td>CRUD operations</td><td>Events: create, read, update, cancel, delete. Bookings: create, read, cancel</td><td class="yes">2.3</td></tr>
+  <tr><td>API integration</td><td>React talks to the REST API through one Fetch wrapper</td><td class="yes">2.4</td></tr>
+  <tr><td>Database connectivity</td><td>Five Django models stored in SQLite</td><td class="yes">2.5</td></tr>
+  <tr><td>Form validation</td><td>Every form is checked in the browser and again on the server</td><td class="yes">2.6</td></tr>
+  <tr><td>Navigation routing</td><td>React Router with public, logged-in and organizer-only routes, and a 404 page</td><td class="yes">2.7</td></tr>
+  <tr><td>Error handling</td><td>Loading, empty and error states with retry; one error format for the API</td><td class="yes">2.8</td></tr>
+  <tr><td>Email verification <i>(optional)</i></td><td>Signed link sent by email; login refused until verified</td><td class="yes">3.1</td></tr>
+  <tr><td>Payment integration <i>(optional)</i></td><td>Card checkout against a sandbox gateway with approved and declined cards</td><td class="yes">3.2</td></tr>
+  <tr><td>Charts and graphs <i>(optional)</i></td><td>Revenue line chart and two bar charts on the organizer dashboard</td><td class="yes">3.3</td></tr>
+  <tr><td>Real-time notifications <i>(optional)</i></td><td>Server-Sent Events update the bell, toasts and dashboard without a refresh</td><td class="yes">3.4</td></tr>
+  <tr><td>File uploading <i>(optional)</i></td><td>Event banner image upload with type and size checks and a preview</td><td class="yes">3.5</td></tr>
+  <tr><td>AI / ML features <i>(optional)</i></td><td>TF-IDF and cosine-similarity event recommender</td><td class="yes">3.6</td></tr>
+</table>
+
+<h3>How the screenshots were produced</h3>
+<p>Two new accounts were created on the live site and used the application the way real users would: <b>Saad Anjum</b> (attendee) signed up, verified his email, browsed, paid and managed bookings, while <b>Hassan Raza</b> (organizer) signed up, published events with banners, edited, cancelled and deleted them. The dashboards with more history belong to the seeded demo organizer, <b>Zara Ahmed</b>.</p>
+
+<h2>2. Mandatory features</h2>
+
+<h3><small>Mandatory 1</small>2.1 User authentication (login and register)</h3>
+<p>Accounts are created with a name, email, password and a role. Django REST Framework token authentication is used: after login the token is stored in the browser and sent with each request. Logging out deletes the token on the server and returns the user to the login screen.</p>
+<div class="row two">
+  <figure><img src="../screenshots/live/07-attendee-sign-up.jpg" alt="" /><figcaption>Registration form: name, email, password, role (attendee or organizer) and interests.</figcaption></figure>
+  <figure><img src="../screenshots/live/05-login-blocked-until-verified.jpg" alt="" /><figcaption>Login is refused until the email address has been verified, with an option to send the link again.</figcaption></figure>
+</div>
+<div class="row phones2">
+  <figure class="phone"><img src="../screenshots/live/29-mobile-logout-goes-to-login.jpg" alt="" /><figcaption>Logging out goes straight to the login screen and confirms it with a message.</figcaption></figure>
+  <figure class="phone"><img src="../screenshots/live/30-mobile-my-bookings-after-login.jpg" alt="" /><figcaption>After logging in again the attendee is back in their own bookings.</figcaption></figure>
+</div>
+
+<h3><small>Mandatory 2</small>2.2 Responsive design</h3>
+<p>The layout is built with CSS Grid and Flexbox. Below 760 px the navigation collapses into a menu button, card grids become a single column and wide tables scroll inside their own box, so no page scrolls sideways on a phone.</p>
+<div class="row three">
+  <figure class="phone"><img src="../screenshots/live/28-mobile-home-menu-open.jpg" alt="" /><figcaption>Home page on a phone with the menu open.</figcaption></figure>
+  <figure class="phone"><img src="../screenshots/live/31-mobile-event-page-and-checkout.jpg" alt="" /><figcaption>Event page: details and checkout stack in one column.</figcaption></figure>
+  <figure class="phone"><img src="../screenshots/live/33-mobile-organizer-dashboard.jpg" alt="" /><figcaption>Organizer dashboard with its charts on a phone.</figcaption></figure>
+</div>
+
+<h3><small>Mandatory 3</small>2.3 CRUD operations</h3>
+<table>
+  <tr><th style="width:16%">Record</th><th>Create</th><th>Read</th><th>Update</th><th>Delete</th></tr>
+  <tr><td><b>Event</b></td><td>Organizer publishes an event (Figure 32)</td><td>Event list, event page, organizer table, attendee list</td><td>Edit form; cancelling refunds and notifies attendees</td><td>Delete button; refused if the event has bookings</td></tr>
+  <tr><td><b>Booking</b></td><td>Attendee books and pays</td><td>My bookings page</td><td>Attendee cancels a booking</td><td>Kept as a cancelled record for the history</td></tr>
+</table>
+<div class="row two">
+  <figure><img src="../screenshots/live/27-organizer-events-table-after-delete-and-cancel.jpg" alt="" /><figcaption>The organizer's events table with Attendees, Edit, Cancel and Delete actions, after one event was deleted and another cancelled.</figcaption></figure>
+  <figure><img src="../screenshots/live/18-organizer-attendee-list.jpg" alt="" /><figcaption>Reading: the attendee list of one event, with booking codes and amounts paid.</figcaption></figure>
+</div>
+<div class="row two">
+  <figure><img src="../screenshots/live/17-attendee-my-bookings.jpg" alt="" /><figcaption>The attendee's bookings, each with its booking code, card used and a cancel button.</figcaption></figure>
+  <figure><img src="../screenshots/live/23-attendee-cancelled-a-booking.jpg" alt="" /><figcaption>After the attendee cancels a booking it is marked as cancelled and the seat is released.</figcaption></figure>
+</div>
+
+<h3><small>Mandatory 4</small>2.4 API integration</h3>
+<p>The React application never touches the database. Every screen loads and saves its data through the REST API using a single Fetch wrapper (<code>frontend/src/api.js</code>), which adds the login token, turns the JSON response into data and turns every failure into one error format. Search, category filter, sorting and pagination are query parameters of <code>GET /api/events/</code>.</p>
+<table>
+  <tr><th style="width:17%">Method</th><th style="width:38%">Endpoint</th><th>Purpose</th></tr>
+  <tr><td>POST</td><td><code>/api/auth/register/</code>, <code>/login/</code>, <code>/logout/</code></td><td>Accounts and sessions</td></tr>
+  <tr><td>GET, POST</td><td><code>/api/events/</code></td><td>List (search, filter, sort, paginate) and create events</td></tr>
+  <tr><td>GET, PATCH, DELETE</td><td><code>/api/events/{id}/</code></td><td>Read, update and delete one event</td></tr>
+  <tr><td>GET, POST</td><td><code>/api/bookings/</code></td><td>List my bookings; book and pay</td></tr>
+  <tr><td>GET</td><td><code>/api/events/recommended/</code></td><td>Recommendations for the logged-in user</td></tr>
+  <tr><td>GET</td><td><code>/api/notifications/stream/</code></td><td>Live notification stream</td></tr>
+  <tr><td>GET</td><td><code>/api/dashboard/</code></td><td>Numbers behind the organizer charts</td></tr>
+</table>
+<div class="row one narrow">
+  <figure><img src="../screenshots/live/13-attendee-search-finds-new-event.jpg" alt="" /><figcaption>Searching the events list calls the API with the search text; the event the organizer published a moment earlier is returned.</figcaption></figure>
+</div>
+
+<h3><small>Mandatory 5</small>2.5 Database connectivity</h3>
+<p>All data is stored in a SQLite database through Django ORM models (<code>backend/api/models.py</code>). The same records appear to different users: the booking an attendee pays for (Figure 10) is the row the organizer reads in the attendee list (Figure 9).</p>
+<table>
+  <tr><th style="width:20%">Model</th><th>Main fields</th><th style="width:30%">Relations</th></tr>
+  <tr><td>User</td><td>email (used to log in), name, role, email_verified</td><td>interests: many Categories</td></tr>
+  <tr><td>Category</td><td>name</td><td></td></tr>
+  <tr><td>Event</td><td>title, description, venue, city, starts_at, price, capacity, banner, is_cancelled</td><td>organizer: User; category: Category</td></tr>
+  <tr><td>Booking</td><td>quantity, total, status, code, card_last4, transaction_id</td><td>user: User; event: Event</td></tr>
+  <tr><td>Notification</td><td>message, link, is_read, created_at</td><td>user: User</td></tr>
+</table>
+
+<h3><small>Mandatory 6</small>2.6 Form validation</h3>
+<p>Each form is validated twice. The browser checks the fields before sending and shows a message under each wrong field. The server validates again in the DRF serializers, and any server message is shown next to the same field, so rules such as "this email is already registered" appear in the right place.</p>
+<div class="row two">
+  <figure><img src="../screenshots/live/36-event-form-validation-errors.jpg" alt="" /><figcaption>Browser-side validation: submitting an empty event form marks every required field.</figcaption></figure>
+  <figure><img src="../screenshots/live/03-register-server-validation.jpg" alt="" /><figcaption>Server-side validation: errors returned by the API are shown beside the registration fields.</figcaption></figure>
+</div>
+
+<h3><small>Mandatory 7</small>2.7 Navigation routing</h3>
+<p>React Router handles navigation without page reloads. Routes are in three groups, and a guard component redirects visitors who are not allowed on a page.</p>
+<table>
+  <tr><th style="width:24%">Access</th><th>Routes</th></tr>
+  <tr><td>Public</td><td><code>/</code>, <code>/events</code>, <code>/events/:id</code>, <code>/login</code>, <code>/register</code>, <code>/verify-email</code></td></tr>
+  <tr><td>Logged-in users</td><td><code>/bookings</code>, <code>/profile</code></td></tr>
+  <tr><td>Organizers only</td><td><code>/organizer</code>, <code>/organizer/events/new</code>, <code>/organizer/events/:id/edit</code>, <code>/organizer/events/:id/attendees</code></td></tr>
+  <tr><td>Anything else</td><td>404 page</td></tr>
+</table>
+<div class="row two">
+  <figure><img src="../screenshots/live/35-routing-login-required-redirect.jpg" alt="" /><figcaption>A visitor who opens <code>/bookings</code> without logging in is sent to the login page.</figcaption></figure>
+  <figure><img src="../screenshots/live/34-routing-organizers-only-guard.jpg" alt="" /><figcaption>An attendee who opens the organizer dashboard is stopped by the role guard.</figcaption></figure>
+</div>
+<div class="row one narrow">
+  <figure><img src="../screenshots/live/02-routing-404-page.jpg" alt="" /><figcaption>Unknown addresses show the 404 page with a way back.</figcaption></figure>
+</div>
+
+<h3><small>Mandatory 8</small>2.8 Error handling</h3>
+<p>Every data-loading screen has a loading state, an empty state and an error state with a retry button. API failures are converted into one format and shown as a message instead of a broken page; an error boundary catches unexpected rendering errors. Business errors, such as a declined card, are explained beside the form.</p>
+<div class="row mixed">
+  <figure class="phone"><img src="../screenshots/live/32-error-handling-offline-with-retry.jpg" alt="" /><figcaption>With the connection switched off the page explains the problem and offers a retry.</figcaption></figure>
+  <figure><img src="../screenshots/live/14-payment-declined-card.jpg" alt="" /><figcaption>A declined card is reported clearly and no booking is created.</figcaption></figure>
+</div>
+
+<h2>3. Optional features</h2>
+
+<h3><small>Optional 1</small>3.1 Email verification</h3>
+<p>Registration sends an email containing a signed verification link that expires after 48 hours. The hosted backend sends real emails through Gmail SMTP. Until the link is opened, login is refused (Figure 2). Opening the link verifies the account and logs the user in.</p>
+<div class="row two">
+  <figure class="view"><img src="../screenshots/live/08-attendee-check-your-inbox.jpg" alt="" /><figcaption>After signing up the user is told to check their inbox and can ask for the email again.</figcaption></figure>
+  <figure class="view"><img src="../screenshots/live/09-attendee-verified-home-with-ai-recommendations.jpg" alt="" /><figcaption>Opening the emailed link verifies the address and logs the user in.</figcaption></figure>
+</div>
+<div class="row phones2">
+  <figure><img src="../screenshots/live/40-phone-verification-email-received.jpg" alt="" /><figcaption>The verification email as it arrived in Gmail on a phone, sent by the hosted backend. The link points to the live site and expires in 48 hours.</figcaption></figure>
+  <figure><img src="../screenshots/live/41-phone-link-opened-email-verified.jpg" alt="" /><figcaption>Tapping the link on the phone opens the live site and confirms "Email verified. Welcome to Mehfil!".</figcaption></figure>
+</div>
+
+<h3><small>Optional 2</small>3.2 Payment integration</h3>
+<p>Paid events use a card checkout connected to a sandbox payment gateway written for this project (<code>backend/api/payments.py</code>). It validates the card number with the Luhn check, the expiry date and the CVC, approves or declines test cards, and returns a transaction id that is saved with the booking together with the last four digits of the card. No real money is involved.</p>
+<table>
+  <tr><th style="width:40%">Test card</th><th>Result</th></tr>
+  <tr><td><code>4242 4242 4242 4242</code></td><td>Payment approved, booking confirmed</td></tr>
+  <tr><td><code>4000 0000 0000 0002</code></td><td>Payment declined, no booking</td></tr>
+</table>
+<div class="row one narrow">
+  <figure><img src="../screenshots/live/15-payment-approved-booking-code.jpg" alt="" /><figcaption>An approved payment confirms the booking and shows its booking code. The declined case is Figure 19.</figcaption></figure>
+</div>
+
+<h3><small>Optional 3</small>3.3 Charts and graphs</h3>
+<p>The organizer dashboard shows revenue per day for the last 14 days as a line chart, and tickets sold by event and by category as bar charts. The charts are drawn with SVG and CSS without a chart library. The line chart has a hover readout, keyboard support and a "view as table" alternative.</p>
+<div class="row one narrow">
+  <figure class="tall"><img src="../screenshots/live/39-organizer-dashboard-charts-full.jpg" alt="" /><figcaption>Organizer dashboard: summary numbers, revenue-per-day line chart and two bar charts.</figcaption></figure>
+</div>
+
+<h3><small>Optional 4</small>3.4 Real-time notifications</h3>
+<p>Notifications are pushed from the server with Server-Sent Events and read in the browser with the Fetch API. When something happens to a user's event or booking, the bell count, a toast message and the numbers on screen change without refreshing the page. On the free hosting plan the stream answers once and the browser asks again every three seconds, so an update arrives within about three seconds.</p>
+<p>The two figures below are frames of one screen recording with the organizer's and the attendee's browsers side by side. The recording is in the repository as <code>screenshots/live/realtime-notification.mp4</code>.</p>
+<div class="row one">
+  <figure><img src="../screenshots/live/37-realtime-side-by-side-before-booking.jpg" alt="" /><figcaption>Before: the organizer's dashboard (left) shows Rs 148,300 and 116 tickets while the attendee (right) is about to pay.</figcaption></figure>
+</div>
+<div class="row one">
+  <figure><img src="../screenshots/live/38-realtime-side-by-side-organizer-notified.jpg" alt="" /><figcaption>A few seconds after the payment, without any refresh: the organizer gets a toast and a bell badge, and the dashboard shows Rs 149,800 and 117 tickets.</figcaption></figure>
+</div>
+<div class="row two">
+  <figure><img src="../screenshots/live/19-realtime-attendee-notified-of-event-update.jpg" alt="" /><figcaption>The attendee is notified live when the organizer changes an event they booked.</figcaption></figure>
+  <figure><img src="../screenshots/live/25-realtime-attendee-notified-of-cancellation-refund.jpg" alt="" /><figcaption>When the organizer cancels an event, the attendee is told about the cancellation and refund.</figcaption></figure>
+</div>
+<div class="row two">
+  <figure class="view"><img src="../screenshots/live/26-bookings-update-live-after-organizer-cancels.jpg" alt="" /><figcaption>The bookings page updates itself when that notification arrives.</figcaption></figure>
+  <figure><img src="../screenshots/live/20-attendee-notification-list.jpg" alt="" /><figcaption>The bell opens the saved notification list.</figcaption></figure>
+</div>
+
+<h3><small>Optional 5</small>3.5 File uploading</h3>
+<p>Organizers upload a banner image when they create or edit an event. The file type (JPEG, PNG or WebP) and size (2 MB at most) are checked in the browser and again on the server, and a preview is shown before saving. The stored image is then used on the event card and the event page.</p>
+<div class="row two">
+  <figure><img src="../screenshots/live/12-organizer-create-event-with-banner.jpg" alt="" /><figcaption>Creating an event: the chosen banner image is previewed in the form.</figcaption></figure>
+  <figure><img src="../screenshots/live/11-file-upload-wrong-type-rejected.jpg" alt="" /><figcaption>A file that is not an image is rejected with a message.</figcaption></figure>
+</div>
+
+<h3><small>Optional 6</small>3.6 AI / ML features</h3>
+<p>The home page shows "Recommended for you" for a logged-in attendee. A content-based recommender (<code>backend/api/recommender.py</code>) builds TF-IDF vectors for every upcoming event and for the user's taste profile (their interests plus the events they have booked), and ranks events by cosine similarity. Each recommendation shows its match percentage. It is written in plain Python without an external library.</p>
+<div class="row two">
+  <figure><img src="../screenshots/live/21-attendee-profile-change-interests.jpg" alt="" /><figcaption>The attendee changes their interests in the profile.</figcaption></figure>
+  <figure><img src="../screenshots/live/22-ai-recommendations-after-changing-interests.jpg" alt="" /><figcaption>The recommendations and their match percentages change to follow the new interests.</figcaption></figure>
+</div>
+
+<h2>4. Testing and deployment</h2>
+
+<h3>Testing</h3>
+<p><b>Automated tests.</b> Eight Django tests (<code>python manage.py test</code>) cover the payment gateway, the recommender, the register, verify and login flow, the booking rules (declined card, capacity, cancellation), event cancellation, the notification stream and owner-only editing.</p>
+<p><b>Walkthrough on the live site.</b> Every feature in this report was exercised in the browser on the deployed site with the two accounts described in Section 1, on a desktop and on a phone-sized screen. Problems found during this testing were fixed and deployed again:</p>
+<table>
+  <tr><th style="width:46%">Problem found</th><th>Fix</th></tr>
+  <tr><td>Logging out on a phone waited for the server and then stayed on the home page</td><td>Logout is immediate and always goes to the login screen</td></tr>
+  <tr><td>My bookings still showed "Confirmed" after the organizer cancelled the event, until the page was refreshed</td><td>The page reloads its data whenever a notification arrives</td></tr>
+  <tr><td>The revenue chart of a new organizer with no sales showed fractional axis labels</td><td>The axis has a sensible minimum range</td></tr>
+</table>
+
+<h3>Deployment</h3>
+<p>The frontend is hosted on Vercel and built from <code>frontend/</code>; requests to <code>/api</code> and <code>/media</code> are forwarded to the backend, so the React code is the same as in development. The backend runs on PythonAnywhere with the SQLite database and uploaded files on its disk, and sends verification emails through Gmail.</p>
+
+<h3>Trying it yourself</h3>
+<p>Open <a href="https://mehfil-events-nine.vercel.app">https://mehfil-events-nine.vercel.app</a>. You can register a new account with a real email address, or use a demo account (the password of all three is <code>mehfil123</code>):</p>
+<table>
+  <tr><th style="width:44%">Role</th><th>Email</th></tr>
+  <tr><td>Organizer</td><td><code>organizer@mehfil.test</code></td></tr>
+  <tr><td>Attendee (likes Music and Comedy)</td><td><code>attendee@mehfil.test</code></td></tr>
+  <tr><td>Attendee (likes Technology and Business)</td><td><code>sana@mehfil.test</code></td></tr>
+</table>
+<p>To see the real-time notification, keep the organizer logged in on the dashboard in one browser and book a ticket for one of their events as an attendee in a private window. Instructions for running the project locally are in the README of the repository.</p>
+
+<h3>Known limits</h3>
+<p>The payment gateway is a simulation, so no card is ever charged; a real gateway would replace one function in <code>payments.py</code>. The notification stream is suitable for a course demonstration, not for heavy traffic. The demo photographs come from Wikimedia Commons under free licences and are credited in the repository.</p>
+
+</body>
+</html>
