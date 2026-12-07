@@ -1,9 +1,13 @@
 """Run with:  python manage.py test"""
+import io
+import tempfile
 from datetime import date, timedelta
 
 from django.core import mail
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.utils import timezone
+from PIL import Image
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
@@ -12,6 +16,13 @@ from .payments import PaymentError, charge
 from .recommender import rank
 
 GOOD_CARD = {'card_number': '4242 4242 4242 4242', 'card_expiry': '12/99', 'card_cvc': '123'}
+
+
+def picture(kind):
+    """A tiny image file of the given kind ('PNG', 'GIF', ...) for upload tests."""
+    data = io.BytesIO()
+    Image.new('RGB', (4, 4)).save(data, kind)
+    return SimpleUploadedFile(f'banner.{kind.lower()}', data.getvalue())
 
 
 class PaymentTests(TestCase):
@@ -113,3 +124,12 @@ class ApiTests(TestCase):
         self.client.force_authenticate(outsider)
         response = self.client.patch(f'/api/events/{self.event.id}/', {'title': 'Hijacked'})
         self.assertEqual(response.status_code, 403)
+
+    @override_settings(MEDIA_ROOT=tempfile.mkdtemp())
+    def test_banner_must_be_jpg_png_or_webp(self):
+        self.client.force_authenticate(self.event.organizer)
+        upload = lambda kind: self.client.patch(
+            f'/api/events/{self.event.id}/', {'banner': picture(kind)}, format='multipart')
+        self.assertIn('banner', upload('GIF').data)      # a real image, but not an allowed type
+        self.assertEqual(upload('GIF').status_code, 400)
+        self.assertEqual(upload('PNG').status_code, 200)

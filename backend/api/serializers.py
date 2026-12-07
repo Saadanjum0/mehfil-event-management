@@ -69,6 +69,9 @@ class EventSerializer(serializers.ModelSerializer):
     def validate_banner(self, value):
         if value and value.size > 2 * 1024 * 1024:
             raise serializers.ValidationError('Banner image must be smaller than 2 MB.')
+        # the form promises these three types; Pillow alone would also let GIF, BMP, TIFF... through
+        if value and value.image.format not in ('JPEG', 'PNG', 'WEBP'):
+            raise serializers.ValidationError('Banner must be a JPG, PNG or WebP image.')
         return value
 
 
