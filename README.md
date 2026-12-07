@@ -44,7 +44,7 @@ drawn with SVG, and shared state uses React Context.
 | Database connectivity | Django ORM models stored in SQLite. | `backend/api/models.py` |
 | Form validation | Every form is validated in the browser and again on the server; server errors are shown next to the field. | `components/Field.jsx`, `backend/api/serializers.py` |
 | Navigation routing | React Router with public, logged-in-only and organizer-only routes, plus a 404 page. | `frontend/src/App.jsx` |
-| Error handling | One error format for all API failures, loading / empty / error states with a retry button, an error boundary, toasts. | `api.js`, `components/Status.jsx`, `App.jsx` |
+| Error handling | One error format for all API failures, loading / empty / error states with a retry button, an error boundary, toasts. Login is limited to 10 attempts a minute and sign-up emails to 10 an hour per visitor. | `api.js`, `components/Status.jsx`, `App.jsx` |
 
 ### Optional (all six)
 
@@ -127,8 +127,9 @@ cd backend
 python manage.py test
 ```
 
-Eight tests cover the payment gateway, the recommender, register → verify → login, the booking rules
-(declined card, capacity, cancellation), event cancellation, the notification stream and owner-only editing.
+Eleven tests cover the payment gateway, the recommender, register → verify → login, the booking rules
+(declined card, capacity, cancellation), event cancellation, the notification stream, owner-only editing,
+the banner upload rules (type, and no files left behind) and the limit on login attempts.
 
 ## How to try each feature
 
