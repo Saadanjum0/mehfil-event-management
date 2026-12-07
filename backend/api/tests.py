@@ -80,6 +80,25 @@ class ApiTests(TestCase):
             self.assertEqual(response.status_code, 400)
         self.assertIn('token', self.client.post('/api/auth/login/', login).data)
 
+    def test_forgot_and_reset_password(self):
+        old_token = Token.objects.create(user=User.objects.get(email='o@x.com'))
+        unknown = self.client.post('/api/auth/forgot-password/', {'email': 'nobody@x.com'})
+        known = self.client.post('/api/auth/forgot-password/', {'email': 'O@x.com'})
+        self.assertEqual(unknown.data['detail'], known.data['detail'])   # no hint who has an account
+        self.assertEqual(len(mail.outbox), 1)                             # only the real account got mail
+
+        link = mail.outbox[0].body.split('uid=')[1].split()[0]           # "<uid>&token=<token>"
+        uid, token = link.split('&token=')
+        reset = lambda password, t=token: self.client.post(
+            '/api/auth/reset-password/', {'uid': uid, 'token': t, 'password': password})
+        self.assertEqual(reset('new-pass-99', 'forged').status_code, 400)
+        self.assertIn('password', reset('123').data)                     # weak password refused
+        self.assertIn('token', reset('new-pass-99').data)                # reset logs the user in
+        self.assertEqual(reset('other-pass-55').status_code, 400)        # the link works only once
+        self.assertFalse(Token.objects.filter(key=old_token.key).exists())   # old sessions logged out
+        login = {'email': 'o@x.com', 'password': 'new-pass-99'}
+        self.assertIn('token', self.client.post('/api/auth/login/', login).data)
+
     def test_booking_rules(self):
         attendee = User.objects.create_user('a@x.com', 'a@x.com', 'pass12345', email_verified=True)
         self.client.force_authenticate(attendee)

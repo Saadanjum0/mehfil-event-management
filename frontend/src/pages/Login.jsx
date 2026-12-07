@@ -62,6 +62,9 @@ export default function Login() {
                onChange={handleChange} error={errors.email} />
         <Field label="Password" name="password" type="password" autoComplete="current-password"
                value={form.password} onChange={handleChange} error={errors.password} />
+        <p className="small">
+          <Link to="/reset-password">Forgot your password?</Link>
+        </p>
         <button className="btn" disabled={sending}>
           {sending ? 'Logging in…' : 'Log in'}
         </button>

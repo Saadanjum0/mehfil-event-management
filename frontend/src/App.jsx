@@ -16,6 +16,7 @@ import MyBookings from './pages/MyBookings'
 import NotFound from './pages/NotFound'
 import Profile from './pages/Profile'
 import Register from './pages/Register'
+import ResetPassword from './pages/ResetPassword'
 import VerifyEmail from './pages/VerifyEmail'
 
 // Catches errors thrown while rendering a page, so one bug cannot blank the whole app.
@@ -43,7 +44,7 @@ class ErrorBoundary extends Component {
 // What the browser tab (and a screen reader) calls each page.
 const TITLES = {
   '/': 'Events and tickets', '/events': 'Browse events', '/login': 'Log in', '/register': 'Sign up',
-  '/verify-email': 'Verify your email', '/bookings': 'My bookings', '/profile': 'Profile',
+  '/verify-email': 'Verify your email', '/reset-password': 'Reset password','/bookings': 'My bookings', '/profile': 'Profile',
   '/organizer': 'Dashboard', '/organizer/events/new': 'New event',
 }
 
@@ -96,6 +97,7 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/verify-email" element={<VerifyEmail />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/bookings" element={<Protected><MyBookings /></Protected>} />
             <Route path="/profile" element={<Protected><Profile /></Protected>} />
             <Route path="/organizer" element={<Protected role="organizer"><Dashboard /></Protected>} />

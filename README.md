@@ -51,6 +51,7 @@ drawn with SVG, and shared state uses React Context.
 | Feature | How it is implemented | Where |
 |---|---|---|
 | Email verification | Registration emails a signed link that expires after 48 hours. Login is refused until the address is verified. | `send_verification`, `verify_email` in `views.py`, `pages/VerifyEmail.jsx` |
+| Forgot password | "Forgot your password?" on the login page emails a reset link (Django's password-reset token: it works once and expires after 3 days). The user picks a new password, is logged in, and every other device is logged out. | `forgot_password`, `reset_password` in `views.py`, `pages/ResetPassword.jsx` |
 | Payment integration | Card checkout against a built-in sandbox gateway: Luhn check, expiry and CVC validation, approved and declined test cards, transaction id and last four digits saved with the booking. | `backend/api/payments.py`, `pages/EventDetail.jsx` |
 | Charts and graphs | Organizer dashboard: revenue-per-day line chart with a hover readout, tickets by event and by category bar charts. | `components/Charts.jsx`, `dashboard` view |
 | Real-time notifications | Server-Sent Events. The server pushes each new notification over one open connection; the bell, the toast and the dashboard numbers update without a refresh. | `notification_stream` in `views.py`, `AuthContext.jsx` |
@@ -133,7 +134,7 @@ cd backend
 python manage.py test
 ```
 
-Twelve tests cover the payment gateway, the recommender, register → verify → login, the booking rules
+Thirteen tests cover the payment gateway, the recommender, register → verify → login, forgot → reset password, the booking rules
 (declined card, capacity, cancellation), event cancellation, the notification stream, owner-only editing,
 the banner upload rules (type, and no files left behind), the limit on login attempts and the chat
 assistant (with the model's answer replaced by a stand-in).
@@ -188,6 +189,8 @@ report/                   source page of the project report (PDF in the root fol
 | POST | `/api/auth/register/` | Create an account and send the verification email |
 | POST | `/api/auth/verify-email/` | Confirm the emailed token and log in |
 | POST | `/api/auth/resend-verification/` | Send the link again |
+| POST | `/api/auth/forgot-password/` | Email a password-reset link |
+| POST | `/api/auth/reset-password/` | Set a new password from the emailed link and log in |
 | POST | `/api/auth/login/`, `/api/auth/logout/` | Log in and out |
 | GET, PATCH | `/api/auth/me/` | Read and update the profile |
 | GET | `/api/categories/` | Event categories |

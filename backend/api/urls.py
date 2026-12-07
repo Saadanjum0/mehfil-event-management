@@ -13,6 +13,8 @@ urlpatterns = [
     path('auth/logout/', views.logout),
     path('auth/verify-email/', views.verify_email),
     path('auth/resend-verification/', views.resend_verification),
+    path('auth/forgot-password/', views.forgot_password),
+    path('auth/reset-password/', views.reset_password),
     path('auth/me/', views.me),
     path('categories/', views.categories),
     path('notifications/', views.notifications),

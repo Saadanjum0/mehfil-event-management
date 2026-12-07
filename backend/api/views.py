@@ -6,6 +6,9 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth import authenticate
+from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.tokens import default_token_generator
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core import signing
 from django.core.mail import send_mail
 from django.db import transaction
@@ -115,6 +118,53 @@ def resend_verification(request):
     if user:
         return Response(send_verification(user))
     return Response({'detail': 'If that account needs verifying, a new link is on its way.'})
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([EmailThrottle])
+def forgot_password(request):
+    """Email a link for choosing a new password. The answer is the same whether or not an
+    account uses the email, so the form cannot be used to find out who has an account."""
+    body = {'detail': 'If an account uses that email, a link to reset the password is on its way.'}
+    user = User.objects.filter(email__iexact=str(request.data.get('email', ''))).first()
+    if user:
+        # Django's reset token: it stops working once the password changes (so each link
+        # works once) and after PASSWORD_RESET_TIMEOUT (3 days)
+        url = (f'{settings.FRONTEND_URL}/reset-password?uid={user.pk}'
+               f'&token={default_token_generator.make_token(user)}')
+        try:
+            send_mail(
+                'Reset your Mehfil password',
+                f'Hi {user.first_name},\n\nSomeone asked to reset the password of your Mehfil account. '
+                f'Choose a new password by opening this link:\n\n{url}\n\nThe link works once and expires '
+                f'in 3 days. If you did not ask for it, ignore this email: your password stays the same.',
+                None, [user.email])
+        except (smtplib.SMTPException, OSError):
+            pass    # same answer as for an unknown email; the user can ask again
+        if settings.EMAIL_IS_CONSOLE:
+            body['dev_reset_url'] = url    # development only, like dev_verify_url
+    return Response(body)
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([LoginThrottle])
+def reset_password(request):
+    uid = str(request.data.get('uid') or '')
+    user = User.objects.filter(pk=uid).first() if uid.isdigit() else None
+    if not user or not default_token_generator.check_token(user, str(request.data.get('token') or '')):
+        raise ValidationError({'detail': 'This reset link is invalid, expired or already used. Ask for a new one.'})
+    password = str(request.data.get('password') or '')
+    try:
+        validate_password(password, user)
+    except DjangoValidationError as error:
+        raise ValidationError({'password': error.messages})
+    user.set_password(password)
+    user.email_verified = True    # opening the emailed link proves the address is theirs
+    user.save()
+    Token.objects.filter(user=user).delete()    # log out every device that used the old password
+    return auth_response(user)
 
 
 @api_view(['POST'])
