@@ -176,7 +176,10 @@ class EventViewSet(viewsets.ModelViewSet):
         serializer.save(organizer=self.request.user)
 
     def perform_update(self, serializer):
+        old_banner = serializer.instance.banner.name
         event = serializer.save()
+        if old_banner and old_banner != event.banner.name:    # replaced: drop the old file
+            event.banner.storage.delete(old_banner)
         for user in User.objects.filter(bookings__event=event, bookings__status='confirmed').distinct():
             notify(user, f'"{event.title}" was updated by the organizer. Check the latest details.',
                    f'/events/{event.id}')

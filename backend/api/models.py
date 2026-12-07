@@ -2,6 +2,8 @@ from django.contrib.auth.models import AbstractUser
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Sum
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.utils import timezone
 
 
@@ -55,6 +57,13 @@ class Event(models.Model):
     @property
     def seats_left(self):
         return self.capacity - self.tickets_sold
+
+
+@receiver(post_delete, sender=Event)
+def remove_banner_file(sender, instance, **kwargs):
+    """Deleting an event also deletes its uploaded banner from the disk."""
+    if instance.banner:
+        instance.banner.delete(save=False)
 
 
 class Booking(models.Model):

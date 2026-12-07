@@ -136,6 +136,19 @@ class ApiTests(TestCase):
         self.assertEqual(upload('GIF').status_code, 400)
         self.assertEqual(upload('PNG').status_code, 200)
 
+    @override_settings(MEDIA_ROOT=tempfile.mkdtemp())
+    def test_banner_files_do_not_pile_up(self):
+        self.client.force_authenticate(self.event.organizer)
+        upload = lambda: self.client.patch(
+            f'/api/events/{self.event.id}/', {'banner': picture('PNG')}, format='multipart')
+        upload()
+        first = Event.objects.get(pk=self.event.pk).banner
+        upload()                                        # replacing the banner removes the old file
+        self.assertFalse(first.storage.exists(first.name))
+        second = Event.objects.get(pk=self.event.pk).banner
+        self.assertEqual(self.client.delete(f'/api/events/{self.event.id}/').status_code, 204)
+        self.assertFalse(second.storage.exists(second.name))   # and deleting the event removes its file
+
     def test_login_attempts_are_limited(self):
         guess = lambda: self.client.post('/api/auth/login/', {'email': 'o@x.com', 'password': 'wrong'})
         self.assertEqual([guess().status_code for _ in range(10)], [400] * 10)
