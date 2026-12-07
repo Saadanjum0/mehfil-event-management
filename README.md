@@ -14,6 +14,9 @@ and **attendees** discover events, pay for tickets and get live updates.
 
 **Live site:** https://mehfil-events-nine.vercel.app (demo accounts and test cards are listed below)
 
+**Project report:** [`Mehfil-Project-Report.pdf`](Mehfil-Project-Report.pdf) shows every mandatory and optional
+feature with screenshots taken on the live site.
+
 ![Home page](screenshots/01-home.jpg)
 
 ## Technology
@@ -166,6 +169,7 @@ frontend/
     components/           Navbar, Footer, EventCard, Field, Charts, Status
     pages/                one file per page
 screenshots/              screenshots of the running application
+report/                   source page of the project report (PDF in the root folder)
 ```
 
 ## API overview
@@ -220,7 +224,11 @@ does in development.
 accounts: an attendee signs up, verifies by email, gets recommendations, pays (declined, then approved) and
 manages bookings, while an organizer signs up, publishes an event with a banner, edits, cancels and deletes
 events and follows the dashboard. It also covers the 404 page, the mobile layout and the offline error screen.
-`realtime-notification.mp4` in the same folder shows the organizer's dashboard updating as a ticket is bought.
+`realtime-notification.mp4` in the same folder is a screen recording of two browsers side by side: the attendee
+pays on the right and the organizer's dashboard on the left gets the notification and new totals without a refresh.
+
+The report is built from [`report/report.html`](report/report.html); printing that page to PDF from Chrome
+(A4, no headers and footers) recreates `Mehfil-Project-Report.pdf`.
 
 ## Known limits
 
