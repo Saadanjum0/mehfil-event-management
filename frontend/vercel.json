@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "https://saadwebdev.pythonanywhere.com/api/$1" },
+    { "source": "/media/(.*)", "destination": "https://saadwebdev.pythonanywhere.com/media/$1" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
