@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { api, useApi } from '../api'
 import { useAuth } from '../AuthContext'
@@ -11,6 +11,11 @@ export default function EventDetail() {
   const { id } = useParams()
   const { user } = useAuth()
   const { data: event, error, loading, reload } = useApi(`/events/${id}/`)
+
+  const title = event?.title
+  useEffect(() => {
+    if (title) document.title = `${title} - Mehfil`
+  }, [title])
 
   if (loading && !event) return <Loading />
   if (error) {

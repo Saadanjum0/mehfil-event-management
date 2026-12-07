@@ -39,6 +39,21 @@ class ErrorBoundary extends Component {
   }
 }
 
+// What the browser tab (and a screen reader) calls each page.
+const TITLES = {
+  '/': 'Events and tickets', '/events': 'Browse events', '/login': 'Log in', '/register': 'Sign up',
+  '/verify-email': 'Verify your email', '/bookings': 'My bookings', '/profile': 'Profile',
+  '/organizer': 'Dashboard', '/organizer/events/new': 'New event',
+}
+
+function pageTitle(pathname) {
+  if (TITLES[pathname]) return TITLES[pathname]
+  if (/^\/organizer\/events\/\d+\/edit$/.test(pathname)) return 'Edit event'
+  if (/^\/organizer\/events\/\d+\/attendees$/.test(pathname)) return 'Attendees'
+  if (/^\/events\/\d+$/.test(pathname)) return 'Event'    // EventDetail swaps in the event's own title
+  return 'Page not found'
+}
+
 // Route guard: only logged-in users (optionally with one role) may see the page.
 function Protected({ role, children }) {
   const { user, loading } = useAuth()
@@ -65,6 +80,7 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo(0, 0)
+    document.title = `${pageTitle(pathname)} - Mehfil`
   }, [pathname])
 
   return (
