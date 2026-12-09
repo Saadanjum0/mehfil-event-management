@@ -103,7 +103,7 @@ All passwords are `mehfil123`.
 | Organizer | `organizer@mehfil.test` |
 | Attendee (likes Music and Comedy) | `attendee@mehfil.test` |
 | Attendee (likes Technology and Business) | `sana@mehfil.test` |
-| Django admin (username `admin`) | `admin@mehfil.test` |
+| Django admin (username `admin`; on a local copy only, the live admin has its own password) | `admin@mehfil.test` |
 
 ### Test cards
 

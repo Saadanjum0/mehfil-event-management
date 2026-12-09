@@ -137,7 +137,7 @@
 <h3><small>Mandatory 3</small>2.3 CRUD operations</h3>
 <table>
   <tr><th style="width:16%">Record</th><th>Create</th><th>Read</th><th>Update</th><th>Delete</th></tr>
-  <tr><td><b>Event</b></td><td>Organizer publishes an event (Figure 32)</td><td>Event list, event page, organizer table, attendee list</td><td>Edit form; cancelling refunds and notifies attendees</td><td>Delete button; refused if the event has bookings</td></tr>
+  <tr><td><b>Event</b></td><td>Organizer publishes an event (Figure 34)</td><td>Event list, event page, organizer table, attendee list</td><td>Edit form; cancelling refunds and notifies attendees</td><td>Delete button; refused if the event has bookings</td></tr>
   <tr><td><b>Booking</b></td><td>Attendee books and pays</td><td>My bookings page</td><td>Attendee cancels a booking</td><td>Kept as a cancelled record for the history</td></tr>
 </table>
 <div class="row two">
@@ -176,6 +176,10 @@
   <tr><td>Notification</td><td>message, link, is_read, created_at</td><td>user: User</td></tr>
 </table>
 <p><b>Django admin panel.</b> The same five models are registered in Django's built-in admin (<code>backend/api/admin.py</code>), which runs on the backend at <a href="https://saadwebdev.pythonanywhere.com/admin/">saadwebdev.pythonanywhere.com/admin/</a>. A staff account logs in there with a username and password and can list, add, edit and delete the rows of every table directly, without going through the React application. It is the maintenance tool of the site, used for example to add a category or correct a record; attendees and organizers never see it.</p>
+<div class="row two">
+  <figure><img src="../screenshots/live/44-django-admin-models.jpg" alt="" /><figcaption>The Django admin on the live backend, logged in as the staff user: the project's five models, and the login tokens kept by Django REST Framework.</figcaption></figure>
+  <figure><img src="../screenshots/live/45-django-admin-events-table.jpg" alt="" /><figcaption>Opening Events lists the rows of the events table. Each row can be opened and edited, and rows can be added or deleted.</figcaption></figure>
+</div>
 
 <h3><small>Mandatory 6</small>2.6 Form validation</h3>
 <p>Each form is validated twice. The browser checks the fields before sending and shows a message under each wrong field. The server validates again in the DRF serializers, and any server message is shown next to the same field, so rules such as "this email is already registered" appear in the right place.</p>
@@ -229,7 +233,7 @@
   <tr><td><code>4000 0000 0000 0002</code></td><td>Payment declined, no booking</td></tr>
 </table>
 <div class="row one narrow">
-  <figure><img src="../screenshots/live/15-payment-approved-booking-code.jpg" alt="" /><figcaption>An approved payment confirms the booking and shows its booking code. The declined case is Figure 19.</figcaption></figure>
+  <figure><img src="../screenshots/live/15-payment-approved-booking-code.jpg" alt="" /><figcaption>An approved payment confirms the booking and shows its booking code. The declined case is Figure 21.</figcaption></figure>
 </div>
 
 <h3><small>Optional 3</small>3.3 Charts and graphs</h3>
@@ -299,7 +303,7 @@
   <tr><td>Attendee (likes Music and Comedy)</td><td><code>attendee@mehfil.test</code></td></tr>
   <tr><td>Attendee (likes Technology and Business)</td><td><code>sana@mehfil.test</code></td></tr>
 </table>
-<p>The Django admin panel is at <a href="https://saadwebdev.pythonanywhere.com/admin/">https://saadwebdev.pythonanywhere.com/admin/</a> (username <code>admin</code>, the same password).</p>
+<p>The Django admin panel is at <a href="https://saadwebdev.pythonanywhere.com/admin/">https://saadwebdev.pythonanywhere.com/admin/</a>. It has its own staff login, which is given on the submission page and is not published here.</p>
 <p>Instructions for running the project locally are in the README of the repository.</p>
 
 <p><b>Known limits.</b> The payment gateway is a simulation, so no card is ever charged. The notification stream suits a course demonstration, not heavy traffic. The demo photographs are from Wikimedia Commons and are credited in the repository.</p>
