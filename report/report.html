@@ -74,7 +74,7 @@
     <div><span>Live site</span><a href="https://mehfil-events-nine.vercel.app">mehfil-events-nine.vercel.app</a></div>
     <div><span>Source code</span><a href="https://github.com/Saadanjum0/mehfil-event-management">github.com/Saadanjum0/mehfil-event-management</a></div>
   </div>
-  <footer>7 December 2026 &middot; Every screenshot in this report was taken on the deployed site.</footer>
+  <footer>9 December 2026 &middot; Every screenshot in this report was taken on the deployed site.</footer>
 </section>
 
 <h2 class="first">1. Overview</h2>
@@ -98,7 +98,7 @@
   <tr><td>Responsive design</td><td>CSS Grid and Flexbox with media queries; mobile menu below 760 px</td><td class="yes">2.2</td></tr>
   <tr><td>CRUD operations</td><td>Events: create, read, update, cancel, delete. Bookings: create, read, cancel</td><td class="yes">2.3</td></tr>
   <tr><td>API integration</td><td>React talks to the REST API through one Fetch wrapper</td><td class="yes">2.4</td></tr>
-  <tr><td>Database connectivity</td><td>Five Django models stored in SQLite</td><td class="yes">2.5</td></tr>
+  <tr><td>Database connectivity</td><td>Five Django models stored in SQLite, also managed through the Django admin panel</td><td class="yes">2.5</td></tr>
   <tr><td>Form validation</td><td>Every form is checked in the browser and again on the server</td><td class="yes">2.6</td></tr>
   <tr><td>Navigation routing</td><td>React Router with public, logged-in and organizer-only routes, and a 404 page</td><td class="yes">2.7</td></tr>
   <tr><td>Error handling</td><td>Loading, empty and error states with retry; one error format for the API</td><td class="yes">2.8</td></tr>
@@ -175,6 +175,7 @@
   <tr><td>Booking</td><td>quantity, total, status, code, card_last4, transaction_id</td><td>user: User; event: Event</td></tr>
   <tr><td>Notification</td><td>message, link, is_read, created_at</td><td>user: User</td></tr>
 </table>
+<p><b>Django admin panel.</b> The same five models are registered in Django's built-in admin (<code>backend/api/admin.py</code>), which runs on the backend at <a href="https://saadwebdev.pythonanywhere.com/admin/">saadwebdev.pythonanywhere.com/admin/</a>. A staff account logs in there with a username and password and can list, add, edit and delete the rows of every table directly, without going through the React application. It is the maintenance tool of the site, used for example to add a category or correct a record; attendees and organizers never see it.</p>
 
 <h3><small>Mandatory 6</small>2.6 Form validation</h3>
 <p>Each form is validated twice. The browser checks the fields before sending and shows a message under each wrong field. The server validates again in the DRF serializers, and any server message is shown next to the same field, so rules such as "this email is already registered" appear in the right place.</p>
@@ -298,6 +299,7 @@
   <tr><td>Attendee (likes Music and Comedy)</td><td><code>attendee@mehfil.test</code></td></tr>
   <tr><td>Attendee (likes Technology and Business)</td><td><code>sana@mehfil.test</code></td></tr>
 </table>
+<p>The Django admin panel is at <a href="https://saadwebdev.pythonanywhere.com/admin/">https://saadwebdev.pythonanywhere.com/admin/</a> (username <code>admin</code>, the same password).</p>
 <p>Instructions for running the project locally are in the README of the repository.</p>
 
 <p><b>Known limits.</b> The payment gateway is a simulation, so no card is ever charged. The notification stream suits a course demonstration, not heavy traffic. The demo photographs are from Wikimedia Commons and are credited in the repository.</p>
